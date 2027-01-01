@@ -1171,6 +1171,7 @@ dependencies = [
  "vorqex-compatibility",
  "vorqex-core",
  "vorqex-database",
+ "vorqex-resource-manager",
  "vorqex-runtime",
  "vorqex-runtime-manager",
  "vorqex-security",
@@ -1215,6 +1216,7 @@ dependencies = [
  "vorqex-core",
  "vorqex-database",
  "vorqex-orchestration",
+ "vorqex-resource-manager",
  "vorqex-runtime",
  "vorqex-runtime-manager",
  "vorqex-security",
@@ -1335,6 +1337,15 @@ dependencies = [
  "tracing",
  "vorqex-core",
  "vorqex-security",
+]
+
+[[package]]
+name = "vorqex-resource-manager"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
+ "vorqex-core",
 ]
 
 [[package]]

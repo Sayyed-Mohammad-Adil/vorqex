@@ -16,6 +16,7 @@ use vorqex_ai_engine::{AiHardwareProfile, BackendRegistry};
 use vorqex_core::{LogFormat, OperatingMode, PLATFORM_NAME, SystemProfile, VERSION, init_tracing};
 use vorqex_database::{MetadataStore, SqliteStore};
 use vorqex_orchestration::NodeRegistry;
+use vorqex_resource_manager::ResourceOptimizationEngine;
 use vorqex_runtime::register_ecosystem_adapters;
 use vorqex_runtime_manager::{NativeBinaryAdapter, RuntimeRegistry};
 use vorqex_toolchain_manager::register_native_adapters;
@@ -220,6 +221,14 @@ fn handle_route(
             (
                 "200 OK",
                 serde_json::to_string(&list).unwrap_or_else(|_| "[]".to_owned()),
+            )
+        }
+        ("GET", "/api/v1/optimize") => {
+            let mut opt = ResourceOptimizationEngine::for_mode(mode);
+            let report = opt.run_pass();
+            (
+                "200 OK",
+                serde_json::to_string(&report).unwrap_or_else(|_| "{}".to_owned()),
             )
         }
         _ => (

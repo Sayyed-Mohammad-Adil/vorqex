@@ -20,6 +20,7 @@ members = [
     "crates/automation",
     "crates/compatibility",
     "crates/ai-engine",
+    "crates/resource-manager",
     "binaries/cli",
     "binaries/control-plane",
     "binaries/node-agent",
@@ -58,6 +59,7 @@ vorqex-native-engine = { path = "crates/native-engine" }
 vorqex-networking = { path = "crates/networking" }
 vorqex-orchestration = { path = "crates/orchestration" }
 vorqex-process-engine = { path = "crates/process-engine" }
+vorqex-resource-manager = { path = "crates/resource-manager" }
 vorqex-runtime = { path = "crates/runtime" }
 vorqex-runtime-manager = { path = "crates/runtime-manager" }
 vorqex-security = { path = "crates/security" }
@@ -83,8 +85,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 zeroize = { version = "1", features = ["derive"] }
 
 [profile.release]
-opt-level = "s"
-lto = "thin"
+opt-level = "z"
+lto = "fat"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"

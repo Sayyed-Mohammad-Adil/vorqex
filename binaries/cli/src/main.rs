@@ -18,6 +18,7 @@ use vorqex_core::{
     TAGLINE, VERSION, current_os_adapter, init_tracing,
 };
 use vorqex_database::{ApplicationRecord, DeploymentRecord, MetadataStore, SqliteStore};
+use vorqex_resource_manager::ResourceOptimizationEngine;
 use vorqex_runtime::register_ecosystem_adapters;
 use vorqex_runtime_manager::{NativeBinaryAdapter, RuntimeAvailability, RuntimeRegistry};
 use vorqex_toolchain_manager::register_native_adapters;
@@ -156,6 +157,12 @@ enum Commands {
         #[command(subcommand)]
         action: AiCommands,
     },
+    /// Run a live resource optimization, pressure, memory-budget, and power analysis pass.
+    Optimize {
+        /// Output optimization report as machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -271,7 +278,54 @@ fn run(command: Commands, db_path: &Path) -> vorqex_core::Result<()> {
             Ok(())
         }
         Commands::Ai { action } => cmd_ai(&action),
+        Commands::Optimize { json } => cmd_optimize(json),
     }
+}
+
+fn cmd_optimize(json: bool) -> vorqex_core::Result<()> {
+    let profile = SystemProfile::detect();
+    let mut engine = ResourceOptimizationEngine::for_mode(profile.recommended_mode);
+    let report = engine.run_pass();
+
+    if json {
+        let out = serde_json::to_string_pretty(&report)
+            .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+        println!("{out}");
+        return Ok(());
+    }
+
+    println!("{PLATFORM_NAME} v{VERSION} — Resource Optimization Report");
+    println!("  Operating Mode:       {}", report.operating_mode);
+    println!(
+        "  Memory Budget:        soft={} MiB / hard={} MiB",
+        report.memory_budget.soft_limit_kb / 1024,
+        report.memory_budget.hard_limit_kb / 1024
+    );
+    println!(
+        "  Host Memory Used:     {:.1}% (pressure={:?})",
+        report.telemetry.pressure.memory_used_pct, report.telemetry.pressure.level
+    );
+    if let Some(psi) = report.telemetry.pressure.psi_memory_avg10 {
+        println!("  Linux PSI Mem avg10:  {psi:.2}%");
+    }
+    if let Some(fds) = report.telemetry.open_fds {
+        println!("  Open FDs:             {fds}");
+    }
+    if let Some(load) = report.telemetry.load_avg_1m {
+        println!("  1m Load Average:      {load:.2}");
+    }
+    println!(
+        "  Power Profile:        {:?} (source={:?}, poll={}ms, workers={})",
+        report.power.profile,
+        report.power.source,
+        report.power.monitor_interval_ms,
+        report.recommended_tokio_workers
+    );
+    println!("  Advisories:");
+    for note in &report.advisories {
+        println!("    - {note}");
+    }
+    Ok(())
 }
 
 fn cmd_ai(action: &AiCommands) -> vorqex_core::Result<()> {

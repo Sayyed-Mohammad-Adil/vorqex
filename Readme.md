@@ -37,6 +37,7 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0021: XScript Language, Automation Engine & Sandboxed Plugin System](docs/adr/0021-xscript-automation-plugins.md)
   - [ADR-0022: Full CLI, Control Plane API, Compatibility & Web Dashboard](docs/adr/0022-cli-control-plane-dashboard-compatibility.md)
   - [ADR-0023: Universal AI Infrastructure, Model Execution & Enterprise Security](docs/adr/0023-ai-infrastructure-and-enterprise-security.md)
+  - [ADR-0024: Ultra-Lightweight Resource Optimization Engine & Binary Size Tuning](docs/adr/0024-resource-optimization-engine.md)
 
 ---
 
@@ -63,7 +64,8 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-automation` | `crates/automation` | Bounded job queue with dead-lettering, event/schedule automation engine, and Ed25519-verified sandboxed plugin registry |
 | `vorqex-compatibility` | `crates/compatibility` | Migration & compatibility adapters for PM2 `ecosystem.config.json`, `Dockerfile` (rootless), and Kubernetes JSON |
 | `vorqex-ai-engine` | `crates/ai-engine` | AI hardware detection, GGUF/SafeTensors/ONNX compatibility, lazy backends (`llama.cpp`, `Ollama`, `ONNX`, `vLLM`, `OpenAI`), privacy-first router, ACL RAG, multi-agent guard, AI Action Levels 0–4 & threat response |
-| `xrun` | `binaries/cli` | Unified CLI (`deploy`, `list`, `status`, `scale`, `restart`, `stop`, `delete`, `logs`, `monitor`, `runtime`, `run`, `migrate`, `ai`, `servers`, `cluster`, `doctor`, `init`, `info`, `update`) |
+| `vorqex-resource-manager` | `crates/resource-manager` | Ultra-lightweight resource optimization: mode-aware `MemoryManager`, Linux PSI `ResourcePressureManager`, pressure-shrinking `IntelligentCacheManager`, `PowerManager`, and zero-daemon `LightweightMonitor` |
+| `xrun` | `binaries/cli` | Unified CLI (`deploy`, `list`, `status`, `scale`, `restart`, `stop`, `delete`, `logs`, `monitor`, `optimize`, `runtime`, `run`, `migrate`, `ai`, `servers`, `cluster`, `doctor`, `init`, `info`, `update`) |
 | `vorqex-control-plane` | `binaries/control-plane` | Lightweight HTTP/1.1 JSON control plane REST API server for CLI and Web Dashboard |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 | `dashboard` | `dashboard/` | Independently deployable React + TypeScript + Tailwind CSS Web Dashboard (19 core + AI & Security views) |
