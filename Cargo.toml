@@ -15,6 +15,9 @@ members = [
     "crates/storage",
     "crates/deployment-engine",
     "crates/networking",
+    "crates/orchestration",
+    "crates/xscript",
+    "crates/automation",
     "binaries/cli",
     "binaries/node-agent",
 ]
@@ -39,6 +42,7 @@ missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 
 [workspace.dependencies]
+vorqex-automation = { path = "crates/automation" }
 vorqex-build-engine = { path = "crates/build-engine" }
 vorqex-container-engine = { path = "crates/container-engine" }
 vorqex-core = { path = "crates/core" }
@@ -47,12 +51,14 @@ vorqex-deployment-engine = { path = "crates/deployment-engine" }
 vorqex-image-engine = { path = "crates/image-engine" }
 vorqex-native-engine = { path = "crates/native-engine" }
 vorqex-networking = { path = "crates/networking" }
+vorqex-orchestration = { path = "crates/orchestration" }
 vorqex-process-engine = { path = "crates/process-engine" }
 vorqex-runtime = { path = "crates/runtime" }
 vorqex-runtime-manager = { path = "crates/runtime-manager" }
 vorqex-security = { path = "crates/security" }
 vorqex-storage = { path = "crates/storage" }
 vorqex-toolchain-manager = { path = "crates/toolchain-manager" }
+vorqex-xscript = { path = "crates/xscript" }
 aes-gcm = "0.10"
 argon2 = "0.5"
 base64 = "0.22"

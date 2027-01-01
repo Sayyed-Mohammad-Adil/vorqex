@@ -33,10 +33,12 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0017: Cross-Platform Storage Engine](docs/adr/0017-storage-engine.md)
   - [ADR-0018: Application Deployment Engine](docs/adr/0018-deployment-engine.md)
   - [ADR-0019: Networking, Load Balancing & Health Probes](docs/adr/0019-networking-lb-health.md)
+  - [ADR-0020: Distributed Orchestration, Scheduling, Auto-Scaling & Auto-Healing](docs/adr/0020-distributed-orchestration.md)
+  - [ADR-0021: XScript Language, Automation Engine & Sandboxed Plugin System](docs/adr/0021-xscript-automation-plugins.md)
 
 ---
 
-## Current Status: Milestone 4 Complete (Phases 1–20)
+## Current Status: Milestone 6 Complete (Phases 1–28)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -54,7 +56,10 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-storage` | `crates/storage` | Rootless named persistent volumes, quota tracking, and SHA-256 verified point-in-time snapshots & restores |
 | `vorqex-deployment-engine` | `crates/deployment-engine` | Multi-replica rollouts, just-in-time `SecretVault` injection, scaling, revision persistence, and one-step rollback |
 | `vorqex-networking` | `crates/networking` | Virtual networks, internal DNS (`*.vorqex.local`), default-deny network policies, health-aware `LoadBalancer`, and real TCP/HTTP/Command health probes |
-| `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun --version`) |
+| `vorqex-orchestration` | `crates/orchestration` | Multi-node registry, intelligent scheduler, desired-state reconciliation, leader election, auto-scaling, and auto-healing |
+| `vorqex-xscript` | `crates/xscript` | Complete XScript lexer, AST, recursive-descent parser, and sandboxed interpreter with step-budget DoS protection |
+| `vorqex-automation` | `crates/automation` | Bounded job queue with dead-lettering, event/schedule automation engine, and Ed25519-verified sandboxed plugin registry |
+| `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun run <script.xs>`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 
 ---

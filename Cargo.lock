@@ -1118,6 +1118,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "vorqex-automation"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tracing",
+ "vorqex-core",
+ "vorqex-security",
+ "vorqex-xscript",
+]
+
+[[package]]
 name = "vorqex-build-engine"
 version = "0.1.0"
 dependencies = [
@@ -1142,6 +1155,7 @@ dependencies = [
  "vorqex-runtime",
  "vorqex-runtime-manager",
  "vorqex-toolchain-manager",
+ "vorqex-xscript",
 ]
 
 [[package]]
@@ -1252,6 +1266,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "vorqex-orchestration"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tracing",
+ "vorqex-core",
+]
+
+[[package]]
 name = "vorqex-process-engine"
 version = "0.1.0"
 dependencies = [
@@ -1338,6 +1363,15 @@ dependencies = [
  "vorqex-process-engine",
  "vorqex-runtime-manager",
  "vorqex-security",
+]
+
+[[package]]
+name = "vorqex-xscript"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]

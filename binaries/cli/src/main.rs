@@ -61,6 +61,14 @@ enum Commands {
         #[command(subcommand)]
         action: RuntimeCommands,
     },
+    /// Parse and execute an `XScript` (`.xs`) automation script in the sandbox.
+    Run {
+        /// Path to the `.xs` script file.
+        script: PathBuf,
+        /// Output execution summary as JSON.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -105,7 +113,35 @@ fn run(command: Commands) -> vorqex_core::Result<()> {
             Ok(())
         }
         Commands::Runtime { action } => cmd_runtime(action),
+        Commands::Run { script, json } => cmd_run_xscript(&script, json),
     }
+}
+
+fn cmd_run_xscript(path: &Path, json: bool) -> vorqex_core::Result<()> {
+    let source =
+        std::fs::read_to_string(path).map_err(|e| vorqex_core::VorqexError::io(path, e))?;
+    let output = vorqex_xscript::run_source(&source)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+
+    if json {
+        let encoded = serde_json::to_string_pretty(&output)
+            .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+        println!("{encoded}");
+    } else {
+        println!(
+            "XScript v{} executed {} (steps={}, projects={}, handlers={}, actions={})",
+            vorqex_xscript::XSCRIPT_VERSION,
+            path.display(),
+            output.steps_executed,
+            output.projects.len(),
+            output.registered_handlers.len(),
+            output.actions.len()
+        );
+        for act in &output.actions {
+            println!("  -> {}({:?})", act.action, act.args);
+        }
+    }
+    Ok(())
 }
 
 fn build_cli_registry() -> RuntimeRegistry {

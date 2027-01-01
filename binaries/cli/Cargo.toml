@@ -22,3 +22,4 @@ vorqex-core = { workspace = true }
 vorqex-runtime = { workspace = true }
 vorqex-runtime-manager = { workspace = true }
 vorqex-toolchain-manager = { workspace = true }
+vorqex-xscript = { workspace = true }

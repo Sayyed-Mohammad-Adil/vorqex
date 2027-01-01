@@ -70,19 +70,27 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `vorqex_networking::health`: async `Tcp`, `Http` (HTTP/1.1), and `Command` health probes with strict timeouts and `HealthTracker` consecutive-threshold state machine
 
 ## Milestone 5: Distributed Infrastructure
-- [ ] **Phase 21: Node Agent** *(Next)*
-- [ ] **Phase 22: Orchestration Engine**
-- [ ] **Phase 23: Scheduler Engine**
-- [ ] **Phase 24: Auto Scaling**
-- [ ] **Phase 25: Auto Healing**
+- [x] **Phase 21: Node Agent** *(Completed)*
+  - `vorqex-orchestration` (`crates/orchestration`): `NodeRegistry`, `NodeRegistration`, `NodeResources`, heartbeat tracking, cordoning, and offline node detection
+- [x] **Phase 22: Orchestration Engine** *(Completed)*
+  - Desired-state `reconcile_workload` loop computing `ReconciliationPlan` (`to_launch`, `to_stop`, `unschedulable`), Raft-style `LeaderElector` with term fencing and lease renewal
+- [x] **Phase 23: Scheduler Engine** *(Completed)*
+  - `IntelligentScheduler` with CPU/memory/label/status filtering and spread/binpack scoring across cluster nodes
+- [x] **Phase 24: Auto Scaling** *(Completed)*
+  - `AutoScalePolicy` & `evaluate_autoscaling` with scale-up/scale-down thresholds, min/max bounds, and hysteresis cooldown
+- [x] **Phase 25: Auto Healing** *(Completed — Milestone 5 Complete)*
+  - `AutoHealer` detecting failed/offline nodes and emitting deterministic rescheduling actions
 
 ## Milestone 6: Scripting and Automation
-- [ ] **Phase 26: XScript Language**
-- [ ] **Phase 27: Automation Engine**
-- [ ] **Phase 28: Plugin System**
+- [x] **Phase 26: XScript Language** *(Completed)*
+  - `vorqex-xscript` (`crates/xscript`): complete Lexer, AST, Recursive-Descent Parser, and Sandboxed Interpreter (`max_steps` DoS budget) supporting `project "..." { ... }`, `on <event> { ... }`, `let`, `if`/`else`, `while`, `fn`, stdlib infrastructure actions, and `xrun run <script.xs>` CLI execution
+- [x] **Phase 27: Automation Engine** *(Completed)*
+  - `vorqex-automation` (`crates/automation`): bounded job queue with backpressure, event-driven trigger dispatch, scheduled tasks, and dead-letter handling
+- [x] **Phase 28: Plugin System** *(Completed — Milestone 6 Complete)*
+  - `PluginRegistry` enforcing explicit `SandboxPermission` allowlists and Ed25519 manifest signature verification before plugin activation
 
 ## Milestone 7: User Experience and Release
-- [ ] **Phase 29: CLI and Dashboard**
+- [ ] **Phase 29: CLI and Dashboard** *(Next)*
 - [ ] **Phase 30: Production Release**
 
 ## Milestone 8: AI Infrastructure & Enterprise Security (`docs/AI_SECURITY_MASTER_SPEC.md`)
