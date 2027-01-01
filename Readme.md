@@ -24,10 +24,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0009: Native Toolchain Manager Architecture](docs/adr/0009-native-toolchain-manager.md)
   - [ADR-0010: Unified Ecosystem Runtime Crate & .NET Runtime](docs/adr/0010-dotnet-runtime.md)
   - [ADR-0011: JVM Ecosystem Runtime Adapter](docs/adr/0011-jvm-runtime.md)
+  - [ADR-0012: Scripting Ecosystem Runtime Adapters](docs/adr/0012-scripting-runtimes.md)
 
 ---
 
-## Current Status: Phase 10 Complete (Milestone 2: Universal Runtime)
+## Current Status: Phase 11 Complete (Milestone 2: Universal Runtime)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -38,7 +39,7 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-native-engine` | `crates/native-engine` | Cross-OS native binary inspection (ELF, PE, Mach-O, WASM detection, scripts), SHA-256 & Ed25519 pre-execution runtime verification, supervised native execution & bounded `run_once` |
 | `vorqex-runtime-manager` | `crates/runtime-manager` | Common `RuntimeAdapter` trait, Lazy Runtime Loader & `RuntimeRegistry`, cross-platform `PATH`/version probing, Universal Execution API (`execute_app` with `"auto"` detection) |
 | `vorqex-toolchain-manager` | `crates/toolchain-manager` | Native toolchain discovery, bounded compilation with SHA-256 hashing, and `RuntimeAdapter`s for Rust, Go, C/C++, Assembly, and Objective-C |
-| `vorqex-runtime` | `crates/runtime` | Modular language ecosystem runtime adapters: .NET (C#, F#, VB.NET, ASP.NET Core) & JVM (Java, Kotlin, Scala, Groovy, Clojure) |
+| `vorqex-runtime` | `crates/runtime` | Modular language ecosystem runtime adapters: .NET, JVM, and Scripting (Node.js, Deno, Bun, Python, PHP, Ruby, Lua, Perl, R, Julia, Haskell, OCaml) |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 

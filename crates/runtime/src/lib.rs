@@ -5,6 +5,7 @@
 
 pub mod dotnet;
 pub mod jvm;
+pub mod scripting;
 
 use std::sync::Arc;
 
@@ -15,9 +16,11 @@ pub use dotnet::{
     inspect_dotnet_project, list_host_dotnet_runtimes, parse_dotnet_runtimes_list,
 };
 pub use jvm::{JvmBuildTool, JvmLanguage, JvmProjectInfo, JvmRuntimeAdapter, inspect_jvm_project};
+pub use scripting::{ScriptingRuntimeAdapter, find_python_venv, register_scripting_adapters};
 
 /// Lazily registers all ecosystem runtime adapters into `registry`.
 pub fn register_ecosystem_adapters(registry: &RuntimeRegistry) {
     let _ = registry.register(Arc::new(DotNetRuntimeAdapter::new()));
     let _ = registry.register(Arc::new(JvmRuntimeAdapter::new()));
+    register_scripting_adapters(registry);
 }
