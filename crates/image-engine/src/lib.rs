@@ -425,6 +425,7 @@ fn is_executable(path: &Path) -> bool {
     }
 }
 
+#[allow(clippy::unnecessary_wraps)]
 fn set_executable_bit(path: &Path) -> Result<()> {
     #[cfg(unix)]
     {
