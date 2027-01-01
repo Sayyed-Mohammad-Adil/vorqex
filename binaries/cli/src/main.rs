@@ -11,6 +11,7 @@ use vorqex_core::{
     CapabilityStatus, LogFormat, OperatingMode, PLATFORM_NAME, ProjectConfig, SystemProfile,
     TAGLINE, VERSION, current_os_adapter, init_tracing,
 };
+use vorqex_runtime::register_ecosystem_adapters;
 use vorqex_runtime_manager::{NativeBinaryAdapter, RuntimeAvailability, RuntimeRegistry};
 use vorqex_toolchain_manager::register_native_adapters;
 
@@ -111,6 +112,7 @@ fn build_cli_registry() -> RuntimeRegistry {
     let reg = RuntimeRegistry::new();
     let _ = reg.register(Arc::new(NativeBinaryAdapter::new()));
     register_native_adapters(&reg);
+    register_ecosystem_adapters(&reg);
     reg
 }
 

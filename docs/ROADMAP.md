@@ -36,8 +36,9 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
 - [x] **Phase 8: Native Toolchain Manager** *(Completed)*
   - `vorqex-toolchain-manager` crate (`crates/toolchain-manager`): lazy discovery and bounded-timeout compilation for C (GCC/Clang), C++ (G++/Clang++), Assembly (NASM/GAS), Rust (`rustc`/Cargo), Go, and Objective-C (Clang) with SHA-256 artifact hashing
   - `RuntimeAdapter` implementations (`RustRuntimeAdapter`, `GoRuntimeAdapter`, `CCppRuntimeAdapter`, `AssemblyRuntimeAdapter`, `ObjectiveCRuntimeAdapter`) registered into `xrun runtime list`
-- [ ] **Phase 9: .NET Runtime** *(Next)*
-- [ ] **Phase 10: JVM Runtime**
+- [x] **Phase 9: .NET Runtime** *(Completed)*
+  - `vorqex-runtime` crate (`crates/runtime`): `.NET` ecosystem module (`dotnet.rs`) supporting C# (`.csproj`), F# (`.fsproj`), VB.NET (`.vbproj`), Solution (`.sln`), ASP.NET Core (`Microsoft.NET.Sdk.Web`) & `<TargetFramework>` detection, `dotnet --list-runtimes` parsing, runtime-only `.dll` launch and SDK `dotnet run` launch plans, registered lazily into `xrun runtime list`
+- [ ] **Phase 10: JVM Runtime** *(Next)*
 - [ ] **Phase 11: Scripting Runtimes**
 - [ ] **Phase 12: Additional Runtimes**
 - [ ] **Phase 13: Universal Build Engine**
