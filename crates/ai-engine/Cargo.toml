@@ -1,0 +1,23 @@
+[package]
+name = "vorqex-ai-engine"
+description = "Universal AI infrastructure, model execution, RAG, multi-agent, and AI/enterprise security engine for VORQEX"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+vorqex-core = { workspace = true }
+vorqex-runtime-manager = { workspace = true }
+vorqex-security = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }

@@ -18,6 +18,7 @@ workspace = true
 clap = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
+vorqex-ai-engine = { workspace = true }
 vorqex-build-engine = { workspace = true }
 vorqex-compatibility = { workspace = true }
 vorqex-core = { workspace = true }

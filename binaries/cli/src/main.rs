@@ -6,6 +6,9 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Parser, Subcommand};
+use vorqex_ai_engine::{
+    AiHardwareProfile, BackendRegistry, Quantization, estimate_model_resources,
+};
 use vorqex_build_engine::plan_build;
 use vorqex_compatibility::{import_kubernetes_json, migrate_pm2_ecosystem, parse_dockerfile};
 use vorqex_core::config::PROJECT_CONFIG_FILE;
@@ -148,6 +151,31 @@ enum Commands {
     },
     /// Check platform version and update instructions.
     Update,
+    /// Manage AI hardware detection, inference backends, and model resource estimates.
+    Ai {
+        #[command(subcommand)]
+        action: AiCommands,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum AiCommands {
+    /// Detect host CPU/ISA/RAM/GPU accelerators and recommended AI execution mode.
+    Hardware {
+        /// Output as machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// List registered AI inference backends and lazy availability.
+    Backends,
+    /// Estimate disk, RAM, and VRAM requirements for a model before downloading.
+    Estimate {
+        /// Model parameter count in billions (e.g., 3.0, 7.0, 70.0).
+        params_b: f64,
+        /// Context length in tokens.
+        #[arg(long, default_value_t = 4096)]
+        context: u32,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -240,6 +268,59 @@ fn run(command: Commands, db_path: &Path) -> vorqex_core::Result<()> {
         }
         Commands::Update => {
             println!("{PLATFORM_NAME} v{VERSION} — up to date (offline-first local build).");
+            Ok(())
+        }
+        Commands::Ai { action } => cmd_ai(&action),
+    }
+}
+
+fn cmd_ai(action: &AiCommands) -> vorqex_core::Result<()> {
+    match *action {
+        AiCommands::Hardware { json } => {
+            let hw = AiHardwareProfile::detect();
+            if json {
+                let out = serde_json::to_string_pretty(&hw)
+                    .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+                println!("{out}");
+            } else {
+                println!("{PLATFORM_NAME} AI Hardware Profile");
+                println!("  OS / Arch:         {}/{}", hw.os, hw.arch);
+                println!("  CPU Cores:         {}", hw.cpu_cores);
+                println!("  CPU ISA Flags:     {:?}", hw.cpu_isa_flags);
+                println!(
+                    "  Memory:            {} MiB avail / {} MiB total",
+                    hw.available_ram_mb, hw.total_ram_mb
+                );
+                println!("  Recommended Mode:  {:?}", hw.recommended_mode);
+                println!("  Accelerators:");
+                for acc in &hw.accelerators {
+                    println!("    - {:?}: {}", acc.vendor, acc.name);
+                }
+            }
+            Ok(())
+        }
+        AiCommands::Backends => {
+            let reg = BackendRegistry::with_builtin_adapters();
+            let items = reg
+                .list()
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            println!("{PLATFORM_NAME} AI Inference Backends");
+            for (caps, avail) in items {
+                println!(
+                    "  - {:<18} {:<26} available={} cloud={}",
+                    caps.id, caps.display_name, avail, caps.is_remote_cloud
+                );
+            }
+            Ok(())
+        }
+        AiCommands::Estimate { params_b, context } => {
+            let hw = AiHardwareProfile::detect();
+            let est = estimate_model_resources(params_b, Quantization::Q4, context, &hw);
+            println!(
+                "Estimate (Q4, {params_b}B params, ctx={context}): disk~{} MiB, ram~{} MiB, vram~{} MiB, fits={}",
+                est.estimated_disk_mb, est.estimated_ram_mb, est.estimated_vram_mb, est.fits_hardware
+            );
+            println!("  Advisory: {}", est.advisory);
             Ok(())
         }
     }

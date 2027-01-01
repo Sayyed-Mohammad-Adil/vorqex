@@ -12,6 +12,7 @@ use std::sync::Arc;
 use clap::Parser;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
+use vorqex_ai_engine::{AiHardwareProfile, BackendRegistry};
 use vorqex_core::{LogFormat, OperatingMode, PLATFORM_NAME, SystemProfile, VERSION, init_tracing};
 use vorqex_database::{MetadataStore, SqliteStore};
 use vorqex_orchestration::NodeRegistry;
@@ -204,6 +205,21 @@ fn handle_route(
                     "node_count": list.len(),
                 })
                 .to_string(),
+            )
+        }
+        ("GET", "/api/v1/ai/hardware") => {
+            let hw = AiHardwareProfile::detect();
+            (
+                "200 OK",
+                serde_json::to_string(&hw).unwrap_or_else(|_| "{}".to_owned()),
+            )
+        }
+        ("GET", "/api/v1/ai/backends") => {
+            let reg = BackendRegistry::with_builtin_adapters();
+            let list = reg.list().unwrap_or_default();
+            (
+                "200 OK",
+                serde_json::to_string(&list).unwrap_or_else(|_| "[]".to_owned()),
             )
         }
         _ => (

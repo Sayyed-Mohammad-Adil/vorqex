@@ -16,6 +16,7 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+vorqex-ai-engine = { workspace = true }
 vorqex-core = { workspace = true }
 vorqex-database = { workspace = true }
 vorqex-orchestration = { workspace = true }

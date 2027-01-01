@@ -99,9 +99,15 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `CHANGELOG.md`, `docs/RELEASE.md`, ADR-0022, verified release binaries, and baseline benchmarks
 
 ## Milestone 8: AI Infrastructure & Enterprise Security (`docs/AI_SECURITY_MASTER_SPEC.md`)
-- [ ] **Phase 31: AI Engine, Hardware Detection & Model Compatibility (GGUF/SafeTensors/ONNX)** *(Next)*
-- [ ] **Phase 32: AI Inference Backends (llama.cpp, Ollama, ONNX Runtime, vLLM, OpenAI-Compatible)**
-- [ ] **Phase 33: Model Lifecycle, Registry, Optimization & Adaptive Execution Modes**
-- [ ] **Phase 34: AI Services, Universal AI API Gateway, Model Router & Task Queues**
-- [ ] **Phase 35: Multi-Agent, RAG Engine, AI Assistant & Optional Fine-Tuning**
-- [ ] **Phase 36: AI Security (Trust Boundaries, Prompt/Tool Defense, Action Levels 0–4) & Enterprise Threat Detection**
+- [x] **Phase 31: AI Engine, Hardware Detection & Model Compatibility (GGUF/SafeTensors/ONNX)** *(Completed)*
+  - `vorqex-ai-engine` (`crates/ai-engine`): `AiHardwareProfile` (CPU/ISA/RAM/CUDA/ROCm/Metal/Vulkan/CPU-only), `AiExecutionMode` (`Nano`..`Enterprise`), and magic-byte `detect_model_format` (`GGUF`, `SafeTensors`, `ONNX`, `PyTorch`)
+- [x] **Phase 32: AI Inference Backends (llama.cpp, Ollama, ONNX Runtime, vLLM, OpenAI-Compatible)** *(Completed)*
+  - `BackendRegistry` & lazy adapters with explicit format, quantization, and accelerator compatibility checks
+- [x] **Phase 33: Model Lifecycle, Registry, Optimization & Adaptive Execution Modes** *(Completed)*
+  - `estimate_model_resources` (explicit `is_estimate: true` advisories), `RepositoryTrustPolicy` (allowlist/blocklist, license check, `forbid_remote_code`), strict RAM budget enforcement, and `ChecksumOnly` vs `PublisherSigned` (Ed25519) verification + quarantine
+- [x] **Phase 34: AI Services, Universal AI API Gateway, Model Router & Task Queues** *(Completed)*
+  - `AiServiceManager`, OpenAI-compatible contracts, privacy-preserving `ModelRouter` (blocks unauthorized cloud egress for `Private`/`Restricted` data), and bounded priority `BoundedAiQueue` with dead-lettering
+- [x] **Phase 35: Multi-Agent, RAG Engine, AI Assistant & Optional Fine-Tuning** *(Completed)*
+  - `AgentCoordinator` (zero privilege inheritance), `RagEngine` (chunking, trigram embeddings, cosine similarity, document-level ACLs, `<untrusted_document>` framing), and optional LoRA/QLoRA `validate_training_job`
+- [x] **Phase 36: AI Security (Trust Boundaries, Prompt/Tool Defense, Action Levels 0–4) & Enterprise Threat Detection** *(Completed — All 36 Phases Complete)*
+  - 10 `AiTrustBoundary` definitions, `PromptSecurityGuard` (injection detection, tool allowlist, secret redaction), `authorize_ai_action` (Levels 0–4, no self-elevation), `ThreatResponseEngine` (controlled quarantine/forensics, no blind restart), `xrun ai hardware/backends/estimate`, and `/api/v1/ai/*` endpoints

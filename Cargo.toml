@@ -19,6 +19,7 @@ members = [
     "crates/xscript",
     "crates/automation",
     "crates/compatibility",
+    "crates/ai-engine",
     "binaries/cli",
     "binaries/control-plane",
     "binaries/node-agent",
@@ -44,6 +45,7 @@ missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 
 [workspace.dependencies]
+vorqex-ai-engine = { path = "crates/ai-engine" }
 vorqex-automation = { path = "crates/automation" }
 vorqex-build-engine = { path = "crates/build-engine" }
 vorqex-compatibility = { path = "crates/compatibility" }
