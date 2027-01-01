@@ -38,8 +38,9 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `RuntimeAdapter` implementations (`RustRuntimeAdapter`, `GoRuntimeAdapter`, `CCppRuntimeAdapter`, `AssemblyRuntimeAdapter`, `ObjectiveCRuntimeAdapter`) registered into `xrun runtime list`
 - [x] **Phase 9: .NET Runtime** *(Completed)*
   - `vorqex-runtime` crate (`crates/runtime`): `.NET` ecosystem module (`dotnet.rs`) supporting C# (`.csproj`), F# (`.fsproj`), VB.NET (`.vbproj`), Solution (`.sln`), ASP.NET Core (`Microsoft.NET.Sdk.Web`) & `<TargetFramework>` detection, `dotnet --list-runtimes` parsing, runtime-only `.dll` launch and SDK `dotnet run` launch plans, registered lazily into `xrun runtime list`
-- [ ] **Phase 10: JVM Runtime** *(Next)*
-- [ ] **Phase 11: Scripting Runtimes**
+- [x] **Phase 10: JVM Runtime** *(Completed)*
+  - `vorqex_runtime::jvm`: detects Java (Maven/Gradle), Kotlin (`build.gradle.kts`), Scala (`build.sbt`), Groovy, Clojure (`deps.edn`/`project.clj`), and standalone `.jar` artifacts; lazily probes `java -version`; launches with memory-aware flags (`-XX:+UseContainerSupport`, `-XX:MaxRAMPercentage=75.0`); registered into `xrun runtime list`
+- [ ] **Phase 11: Scripting Runtimes** *(Next)*
 - [ ] **Phase 12: Additional Runtimes**
 - [ ] **Phase 13: Universal Build Engine**
 
