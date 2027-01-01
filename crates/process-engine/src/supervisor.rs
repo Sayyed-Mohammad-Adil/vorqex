@@ -276,6 +276,15 @@ fn spawn_child(spec: &ProcessSpec, logs: &LogRingBuffer) -> Result<Child> {
 
     if !spec.inherit_env {
         cmd.env_clear();
+        #[cfg(windows)]
+        {
+            // Windows processes require SystemRoot/SystemDrive for CRT and Winsock DLL loading.
+            for key in ["SystemRoot", "SYSTEMROOT", "SystemDrive", "TEMP", "TMP"] {
+                if let Ok(val) = std::env::var(key) {
+                    cmd.env(key, val);
+                }
+            }
+        }
     }
     for (k, v) in &spec.env {
         cmd.env(k, v);

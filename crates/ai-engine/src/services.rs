@@ -98,13 +98,9 @@ impl ModelRouter {
             .filter(|c| c.max_context_tokens >= req.required_context_tokens)
             .filter(|c| {
                 // Privacy invariant: NEVER send Private/Restricted data to cloud without approval.
-                if c.is_cloud
+                !(c.is_cloud
                     && req.classification >= DataClassification::Private
-                    && !req.allow_cloud_egress
-                {
-                    return false;
-                }
-                true
+                    && !req.allow_cloud_egress)
             })
             .collect();
 

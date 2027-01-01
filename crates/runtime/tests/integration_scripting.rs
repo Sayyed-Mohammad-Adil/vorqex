@@ -93,8 +93,17 @@ async fn executes_real_python_script_through_runtime_manager_when_installed() {
     .await
     .expect("execute python app");
 
-    tokio::time::sleep(Duration::from_millis(250)).await;
-    let logs = procs.logs("py-app-1", 10).await.expect("logs");
+    let mut logs = Vec::new();
+    for _ in 0..60 {
+        logs = procs.logs("py-app-1", 10).await.expect("logs");
+        if logs
+            .iter()
+            .any(|l| l.stream == LogStream::Stdout && l.line.contains("vorqex-python-ok"))
+        {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     assert!(
         logs.iter()
             .any(|l| l.stream == LogStream::Stdout && l.line.contains("vorqex-python-ok")),
