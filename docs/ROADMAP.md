@@ -29,8 +29,9 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
 - [x] **Phase 5: Process Engine** *(Completed)*
   - `vorqex-process-engine` crate (`crates/process-engine`): cross-platform async child process spawning (`tokio::process`), crash-recovery supervisor with capped exponential backoff (`Never`, `OnFailure`, `Always`), bounded stdout/stderr `LogRingBuffer`, live `ProcessInfo` + `VmRSS` probing, environment isolation by default (`inherit_env = false`), and `IsolationProfile` validation against `OsCapabilityMatrix`
   - Integrated into `CoreEngine` lifecycle and `vorqex-agent` (graceful termination of all child processes on shutdown)
-- [ ] **Phase 6: Native Execution Engine** *(Next)*
-- [ ] **Phase 7: Runtime Manager**
+- [x] **Phase 6: Native Execution Engine** *(Completed)*
+  - `vorqex-native-engine` crate (`crates/native-engine`): zero-dependency cross-OS binary inspector (`ELF`, `PE`, `Mach-O`, `WASM` detection, shebang scripts), SHA-256 pinning, Ed25519 `SignedArtifact` runtime verification before spawn, supervised execution via `ProcessEngine`, and timeout-bounded `run_once` execution
+- [ ] **Phase 7: Runtime Manager** *(Next)*
 - [ ] **Phase 8: Native Toolchain Manager**
 - [ ] **Phase 9: .NET Runtime**
 - [ ] **Phase 10: JVM Runtime**

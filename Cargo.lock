@@ -1143,6 +1143,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "vorqex-native-engine"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "vorqex-core",
+ "vorqex-process-engine",
+ "vorqex-security",
+]
+
+[[package]]
 name = "vorqex-node-agent"
 version = "0.1.0"
 dependencies = [

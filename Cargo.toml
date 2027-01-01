@@ -5,6 +5,7 @@ members = [
     "crates/database",
     "crates/security",
     "crates/process-engine",
+    "crates/native-engine",
     "binaries/cli",
     "binaries/node-agent",
 ]
@@ -31,6 +32,7 @@ missing_panics_doc = "allow"
 [workspace.dependencies]
 vorqex-core = { path = "crates/core" }
 vorqex-database = { path = "crates/database" }
+vorqex-native-engine = { path = "crates/native-engine" }
 vorqex-process-engine = { path = "crates/process-engine" }
 vorqex-security = { path = "crates/security" }
 aes-gcm = "0.10"

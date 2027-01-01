@@ -1,0 +1,21 @@
+[package]
+name = "vorqex-native-engine"
+description = "Cross-platform native binary inspection (ELF, PE, Mach-O, WASM, scripts), supply-chain runtime verification, and supervised native execution for VORQEX"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+vorqex-core = { workspace = true }
+vorqex-process-engine = { workspace = true }
+vorqex-security = { workspace = true }

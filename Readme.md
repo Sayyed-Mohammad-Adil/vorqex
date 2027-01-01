@@ -19,10 +19,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0004: Database Engine Architecture](docs/adr/0004-database-engine.md)
   - [ADR-0005: Security Engine Architecture](docs/adr/0005-security-engine.md)
   - [ADR-0006: Process Engine Architecture](docs/adr/0006-process-engine.md)
+  - [ADR-0007: Native Execution Engine Architecture](docs/adr/0007-native-execution-engine.md)
 
 ---
 
-## Current Status: Phase 5 Complete (Milestone 2: Universal Runtime)
+## Current Status: Phase 6 Complete (Milestone 2: Universal Runtime)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -30,6 +31,7 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-database` | `crates/database` | Embedded SQLite metadata store (WAL, migrations, 9 indexed entities, atomic online backup & verified recovery), `MetadataStore` & `CacheStore` traits, `BoundedMemoryCache`, `CoreEngine` lifecycle integration |
 | `vorqex-security` | `crates/security` | Argon2id auth, HMAC-SHA256 tokens, RBAC, AES-256-GCM `SecretVault` with key rotation, TLS/mTLS validation, cross-platform `IsolationProfile`, Ed25519 artifact signing & SBOM, dual-path `AuditLogger` |
 | `vorqex-process-engine` | `crates/process-engine` | Independent cross-platform process manager & supervisor: crash recovery with exponential backoff, bounded stdout/stderr log ring buffers, env isolation by default, live RSS telemetry, graceful shutdown |
+| `vorqex-native-engine` | `crates/native-engine` | Cross-OS native binary inspection (ELF, PE, Mach-O, WASM detection, scripts), SHA-256 & Ed25519 pre-execution runtime verification, supervised native execution & bounded `run_once` |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 
