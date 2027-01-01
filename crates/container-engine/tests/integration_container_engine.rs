@@ -63,7 +63,7 @@ async fn creates_oci_v1_2_bundle_runs_container_captures_logs_and_cleans_up() {
     assert_eq!(oci.oci_version, "1.2.0");
     assert!(oci.process.no_new_privileges);
     assert!(oci.root.readonly);
-    assert!(oci.process.capabilities.bounding.is_empty());
+    assert_eq!(oci.process.capabilities.bounding, Vec::<String>::new());
     let linux = oci.linux.expect("linux section");
     assert_eq!(
         linux.resources.expect("resources").memory.expect("mem").limit,

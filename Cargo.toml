@@ -47,23 +47,17 @@ missing_panics_doc = "allow"
 
 [workspace.dependencies]
 vorqex-ai-engine = { path = "crates/ai-engine" }
-vorqex-automation = { path = "crates/automation" }
 vorqex-build-engine = { path = "crates/build-engine" }
 vorqex-compatibility = { path = "crates/compatibility" }
-vorqex-container-engine = { path = "crates/container-engine" }
 vorqex-core = { path = "crates/core" }
 vorqex-database = { path = "crates/database" }
-vorqex-deployment-engine = { path = "crates/deployment-engine" }
-vorqex-image-engine = { path = "crates/image-engine" }
 vorqex-native-engine = { path = "crates/native-engine" }
-vorqex-networking = { path = "crates/networking" }
 vorqex-orchestration = { path = "crates/orchestration" }
 vorqex-process-engine = { path = "crates/process-engine" }
 vorqex-resource-manager = { path = "crates/resource-manager" }
 vorqex-runtime = { path = "crates/runtime" }
 vorqex-runtime-manager = { path = "crates/runtime-manager" }
 vorqex-security = { path = "crates/security" }
-vorqex-storage = { path = "crates/storage" }
 vorqex-toolchain-manager = { path = "crates/toolchain-manager" }
 vorqex-xscript = { path = "crates/xscript" }
 aes-gcm = "0.10"

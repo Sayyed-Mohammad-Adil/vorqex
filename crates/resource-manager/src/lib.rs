@@ -152,7 +152,7 @@ mod tests {
 
         cache.shrink_for_pressure(ResourcePressureLevel::Critical);
         assert_eq!(cache.current_bytes(), 0);
-        assert!(cache.is_empty());
+        assert_eq!(cache.len(), 0);
     }
 
     #[test]

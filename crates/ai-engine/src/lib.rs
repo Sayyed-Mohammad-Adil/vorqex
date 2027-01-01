@@ -245,7 +245,7 @@ mod tests {
             },
             128,
         );
-        assert!(rag.search("guest", "database failover", 3).is_empty());
+        assert_eq!(rag.search("guest", "database failover", 3).len(), 0);
         let hits = rag.search("admin", "database failover", 3);
         assert_eq!(hits.len(), 1);
         assert!(hits[0].untrusted_excerpt.starts_with("<untrusted_document"));
