@@ -30,10 +30,13 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0014: Universal Build Engine & Build Cache](docs/adr/0014-universal-build-engine.md)
   - [ADR-0015: Independent OCI Container Engine](docs/adr/0015-container-engine.md)
   - [ADR-0016: OCI Content-Addressed Image Engine](docs/adr/0016-image-engine.md)
+  - [ADR-0017: Cross-Platform Storage Engine](docs/adr/0017-storage-engine.md)
+  - [ADR-0018: Application Deployment Engine](docs/adr/0018-deployment-engine.md)
+  - [ADR-0019: Networking, Load Balancing & Health Probes](docs/adr/0019-networking-lb-health.md)
 
 ---
 
-## Current Status: Phase 15 Complete (Milestone 3: Container Infrastructure)
+## Current Status: Milestone 4 Complete (Phases 1–20)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -48,6 +51,9 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-build-engine` | `crates/build-engine` | Multi-ecosystem build planning (9 ecosystems), deterministic SHA-256 fingerprinting, tamper-checked `BuildCache`, SBOM generation, and Ed25519 signing |
 | `vorqex-container-engine` | `crates/container-engine` | Independent, rootless-by-default OCI Runtime Spec v1.2 container engine with cross-OS capability enforcement and `ProcessEngine` supervision |
 | `vorqex-image-engine` | `crates/image-engine` | OCI Image Layout v1.0.0 content-addressed image store: deduplicated blobs, SBOM & Ed25519 manifest signing, integrity verification, safe `rootfs` unpacking, and blob pruning |
+| `vorqex-storage` | `crates/storage` | Rootless named persistent volumes, quota tracking, and SHA-256 verified point-in-time snapshots & restores |
+| `vorqex-deployment-engine` | `crates/deployment-engine` | Multi-replica rollouts, just-in-time `SecretVault` injection, scaling, revision persistence, and one-step rollback |
+| `vorqex-networking` | `crates/networking` | Virtual networks, internal DNS (`*.vorqex.local`), default-deny network policies, health-aware `LoadBalancer`, and real TCP/HTTP/Command health probes |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 

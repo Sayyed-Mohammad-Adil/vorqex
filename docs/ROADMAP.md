@@ -56,16 +56,21 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - Cross-platform `ContainerEngine` (`create`, `start`, `stop`, `remove`, `inspect`, `list`, `logs`, `oci_config`) backed by `ProcessEngine` supervision, `OsCapabilityMatrix` enforcement, and `CoreEngine` lifecycle shutdown
 - [x] **Phase 15: Image Engine** *(Completed)*
   - `vorqex-image-engine` crate (`crates/image-engine`): OCI Image Layout v1.0.0 (`oci-layout`, `index.json`, `blobs/sha256/*`), canonical image reference parser, content-addressed blob deduplication, `pack_from_dir` with SBOM + Ed25519 manifest signing, SHA-256 + signature `verify_image`, path-traversal-safe `unpack_to_rootfs`, zero-copy `tag`, and `prune_unreferenced_blobs`
-- [ ] **Phase 16: Storage Engine** *(Next)*
+- [x] **Phase 16: Storage Engine** *(Completed — Milestone 3 Complete)*
+  - `vorqex-storage` crate (`crates/storage`): rootless named persistent volumes, quota tracking (`check_quota`), and SHA-256 verified point-in-time snapshots & restores (`create_snapshot`, `restore_snapshot`)
 
 ## Milestone 4: Application Management
-- [ ] **Phase 17: Deployment Engine**
-- [ ] **Phase 18: Networking Engine**
-- [ ] **Phase 19: Load Balancing**
-- [ ] **Phase 20: Application Health**
+- [x] **Phase 17: Deployment Engine** *(Completed)*
+  - `vorqex-deployment-engine` crate (`crates/deployment-engine`): multi-replica rollouts, just-in-time `SecretVault` injection, scaling, `MetadataStore` revision persistence, and one-step `rollback`
+- [x] **Phase 18: Networking Engine** *(Completed)*
+  - `vorqex_networking::network`: virtual networks, internal DNS (`*.vorqex.local`), and default-deny cross-service `NetworkPolicyRule` enforcement
+- [x] **Phase 19: Load Balancing** *(Completed)*
+  - `vorqex_networking::load_balancer`: health-aware `LoadBalancer` pools (`RoundRobin`, `WeightedRoundRobin`, `LeastConnections`) with active connection tracking and automatic failover
+- [x] **Phase 20: Application Health** *(Completed — Milestone 4 Complete)*
+  - `vorqex_networking::health`: async `Tcp`, `Http` (HTTP/1.1), and `Command` health probes with strict timeouts and `HealthTracker` consecutive-threshold state machine
 
 ## Milestone 5: Distributed Infrastructure
-- [ ] **Phase 21: Node Agent**
+- [ ] **Phase 21: Node Agent** *(Next)*
 - [ ] **Phase 22: Orchestration Engine**
 - [ ] **Phase 23: Scheduler Engine**
 - [ ] **Phase 24: Auto Scaling**
