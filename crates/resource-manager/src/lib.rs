@@ -164,6 +164,6 @@ mod tests {
         let mut engine = ResourceOptimizationEngine::for_mode(OperatingMode::Nano);
         let report = engine.run_pass();
         assert!(report.recommended_tokio_workers >= 1);
-        assert!(!report.advisories.is_empty());
+        assert_ne!(report.advisories.len(), 0);
     }
 }

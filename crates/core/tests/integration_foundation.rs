@@ -8,8 +8,8 @@ use vorqex_core::{OperatingMode, ProjectConfig, SystemProfile, VorqexConfig};
 #[test]
 fn system_profile_detects_valid_host_metadata() {
     let profile = SystemProfile::detect();
-    assert!(!profile.os.is_empty());
-    assert!(!profile.arch.is_empty());
+    assert_ne!(profile.os, "");
+    assert_ne!(profile.arch, "");
     assert!(profile.cpu_cores >= 1);
 
     if cfg!(target_os = "linux") {

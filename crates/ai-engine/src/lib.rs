@@ -53,7 +53,7 @@ mod tests {
     fn detects_hardware_and_estimates_model_resources() {
         let hw = AiHardwareProfile::detect();
         assert!(hw.cpu_cores >= 1);
-        assert!(!hw.accelerators.is_empty());
+        assert_ne!(hw.accelerators.len(), 0);
 
         let small = estimate_model_resources(1.5, Quantization::Q4, 4096, &hw);
         assert!(small.is_estimate);

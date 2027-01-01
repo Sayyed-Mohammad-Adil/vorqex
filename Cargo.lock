@@ -1299,7 +1299,6 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
- "vorqex-core",
 ]
 
 [[package]]

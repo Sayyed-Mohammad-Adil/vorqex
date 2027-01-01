@@ -77,7 +77,7 @@ async fn builds_real_rust_project_signs_sbom_caches_and_detects_tampering() {
 
     assert!(!res1.cache_hit);
     assert_eq!(res1.ecosystem, BuildEcosystem::Rust);
-    assert!(!res1.artifacts.is_empty(), "expected compiled binary artifact");
+    assert_ne!(res1.artifacts.len(), 0, "expected compiled binary artifact");
     assert_eq!(res1.sbom.components.len(), res1.artifacts.len());
     assert_eq!(res1.attestations.len(), res1.artifacts.len());
 
