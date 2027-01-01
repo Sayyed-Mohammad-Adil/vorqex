@@ -29,10 +29,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0013: Additional Runtimes & WebAssembly/WASI](docs/adr/0013-additional-and-wasm-runtimes.md)
   - [ADR-0014: Universal Build Engine & Build Cache](docs/adr/0014-universal-build-engine.md)
   - [ADR-0015: Independent OCI Container Engine](docs/adr/0015-container-engine.md)
+  - [ADR-0016: OCI Content-Addressed Image Engine](docs/adr/0016-image-engine.md)
 
 ---
 
-## Current Status: Phase 14 Complete (Milestone 3: Container Infrastructure)
+## Current Status: Phase 15 Complete (Milestone 3: Container Infrastructure)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -46,6 +47,7 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-runtime` | `crates/runtime` | Modular language ecosystem runtime adapters: .NET, JVM, Scripting (12 runtimes), Additional (Swift, Dart, Elixir, Erlang), and WebAssembly/WASI |
 | `vorqex-build-engine` | `crates/build-engine` | Multi-ecosystem build planning (9 ecosystems), deterministic SHA-256 fingerprinting, tamper-checked `BuildCache`, SBOM generation, and Ed25519 signing |
 | `vorqex-container-engine` | `crates/container-engine` | Independent, rootless-by-default OCI Runtime Spec v1.2 container engine with cross-OS capability enforcement and `ProcessEngine` supervision |
+| `vorqex-image-engine` | `crates/image-engine` | OCI Image Layout v1.0.0 content-addressed image store: deduplicated blobs, SBOM & Ed25519 manifest signing, integrity verification, safe `rootfs` unpacking, and blob pruning |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 

@@ -11,6 +11,7 @@ members = [
     "crates/runtime",
     "crates/build-engine",
     "crates/container-engine",
+    "crates/image-engine",
     "binaries/cli",
     "binaries/node-agent",
 ]
@@ -39,6 +40,7 @@ vorqex-build-engine = { path = "crates/build-engine" }
 vorqex-container-engine = { path = "crates/container-engine" }
 vorqex-core = { path = "crates/core" }
 vorqex-database = { path = "crates/database" }
+vorqex-image-engine = { path = "crates/image-engine" }
 vorqex-native-engine = { path = "crates/native-engine" }
 vorqex-process-engine = { path = "crates/process-engine" }
 vorqex-runtime = { path = "crates/runtime" }

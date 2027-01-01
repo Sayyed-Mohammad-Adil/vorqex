@@ -1175,6 +1175,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "vorqex-image-engine"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tracing",
+ "vorqex-core",
+ "vorqex-security",
+]
+
+[[package]]
 name = "vorqex-native-engine"
 version = "0.1.0"
 dependencies = [

@@ -54,8 +54,9 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
 - [x] **Phase 14: Container Engine** *(Completed)*
   - `vorqex-container-engine` crate (`crates/container-engine`): OCI Runtime Spec v1.2 (`config.json` + `rootfs/`) bundle generator with rootless UID/GID mappings, dropped capabilities, `noNewPrivileges: true`, read-only rootfs defaults, and cgroups v2 memory/CPU limits
   - Cross-platform `ContainerEngine` (`create`, `start`, `stop`, `remove`, `inspect`, `list`, `logs`, `oci_config`) backed by `ProcessEngine` supervision, `OsCapabilityMatrix` enforcement, and `CoreEngine` lifecycle shutdown
-- [ ] **Phase 15: Image Engine** *(Next)*
-- [ ] **Phase 16: Storage Engine**
+- [x] **Phase 15: Image Engine** *(Completed)*
+  - `vorqex-image-engine` crate (`crates/image-engine`): OCI Image Layout v1.0.0 (`oci-layout`, `index.json`, `blobs/sha256/*`), canonical image reference parser, content-addressed blob deduplication, `pack_from_dir` with SBOM + Ed25519 manifest signing, SHA-256 + signature `verify_image`, path-traversal-safe `unpack_to_rootfs`, zero-copy `tag`, and `prune_unreferenced_blobs`
+- [ ] **Phase 16: Storage Engine** *(Next)*
 
 ## Milestone 4: Application Management
 - [ ] **Phase 17: Deployment Engine**
