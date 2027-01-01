@@ -19,10 +19,14 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - Backend-agnostic `MetadataStore` and `CacheStore` traits (`BoundedMemoryCache` offline-first fallback; PostgreSQL & Redis configuration boundaries)
   - Atomic online SQLite backup (`backup_to`) and integrity-verified recovery (`recover_from_backup`)
   - `DatabaseEngine` integrated into `CoreEngine` lifecycle (`vorqex-agent`: zero-DB in Nano mode, automatic SQLite in Lite+ modes)
-- [ ] **Phase 4: Security Engine** *(Next)*
+- [x] **Phase 4: Security Engine** *(Completed — Milestone 1 Complete)*
+  - `vorqex-security` crate (`crates/security`): Argon2id password hashing, HMAC-SHA256 bearer tokens with expiration & zeroized keys, least-privilege wildcard RBAC, AES-256-GCM encrypted `SecretVault` with AAD binding & atomic key rotation
+  - TLS / mTLS configuration validation (`TlsConfig`), cross-platform `IsolationProfile` & plugin `SandboxPermission` checks validated against `OsCapabilityMatrix`
+  - Supply-chain security: SHA-256 digests, Ed25519 artifact signing & verification (`ArtifactSigner`, `verify_signed_artifact`), and `SbomManifest`
+  - Dual-path `AuditLogger` (`EventBus` + `MetadataStore`) and `SecurityEngine` integrated into `CoreEngine` & `vorqex-agent`
 
 ## Milestone 2: Universal Runtime
-- [ ] **Phase 5: Process Engine**
+- [ ] **Phase 5: Process Engine** *(Next)*
 - [ ] **Phase 6: Native Execution Engine**
 - [ ] **Phase 7: Runtime Manager**
 - [ ] **Phase 8: Native Toolchain Manager**

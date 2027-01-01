@@ -17,6 +17,7 @@ use vorqex_core::{
     init_tracing,
 };
 use vorqex_database::{DatabaseConfig, DatabaseEngine};
+use vorqex_security::{IsolationProfile, SecurityEngine, TlsConfig};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -125,8 +126,30 @@ async fn run_agent(
         }
     };
 
-    if let Err(err) = engine.register_component(db_engine).await {
+    if let Err(err) = engine
+        .register_component(Arc::clone(&db_engine) as Arc<dyn vorqex_core::LifecycleComponent>)
+        .await
+    {
         error!(error = %err, "failed to register DatabaseEngine");
+        return false;
+    }
+
+    let sec_engine = match SecurityEngine::new(
+        TlsConfig::default(),
+        IsolationProfile::strict_rootless(),
+        engine.os().capabilities(),
+        engine.events().clone(),
+        db_engine.store(),
+    ) {
+        Ok(sec) => Arc::new(sec),
+        Err(err) => {
+            error!(error = %err, "failed to construct SecurityEngine");
+            return false;
+        }
+    };
+
+    if let Err(err) = engine.register_component(sec_engine).await {
+        error!(error = %err, "failed to register SecurityEngine");
         return false;
     }
 

@@ -1,0 +1,30 @@
+[package]
+name = "vorqex-security"
+description = "Security engine for VORQEX: Argon2id auth, HMAC tokens, RBAC, AES-256-GCM secret vault, TLS/mTLS config, isolation profiles, Ed25519 supply-chain signing, and audit logging"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aes-gcm = { workspace = true }
+argon2 = { workspace = true }
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }
+hmac = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+vorqex-core = { workspace = true }
+vorqex-database = { workspace = true }
+zeroize = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

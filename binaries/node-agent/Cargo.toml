@@ -20,3 +20,4 @@ tokio = { workspace = true }
 tracing = { workspace = true }
 vorqex-core = { workspace = true }
 vorqex-database = { workspace = true }
+vorqex-security = { workspace = true }
