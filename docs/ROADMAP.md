@@ -51,8 +51,10 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - Preserved `docs/AI_SECURITY_MASTER_SPEC.md` as companion Master Specification for AI Infrastructure & Enterprise Security
 
 ## Milestone 3: Container Infrastructure
-- [ ] **Phase 14: Container Engine** *(Next)*
-- [ ] **Phase 15: Image Engine**
+- [x] **Phase 14: Container Engine** *(Completed)*
+  - `vorqex-container-engine` crate (`crates/container-engine`): OCI Runtime Spec v1.2 (`config.json` + `rootfs/`) bundle generator with rootless UID/GID mappings, dropped capabilities, `noNewPrivileges: true`, read-only rootfs defaults, and cgroups v2 memory/CPU limits
+  - Cross-platform `ContainerEngine` (`create`, `start`, `stop`, `remove`, `inspect`, `list`, `logs`, `oci_config`) backed by `ProcessEngine` supervision, `OsCapabilityMatrix` enforcement, and `CoreEngine` lifecycle shutdown
+- [ ] **Phase 15: Image Engine** *(Next)*
 - [ ] **Phase 16: Storage Engine**
 
 ## Milestone 4: Application Management

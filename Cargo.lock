@@ -1134,6 +1134,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "vorqex-container-engine"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "vorqex-core",
+ "vorqex-process-engine",
+ "vorqex-runtime-manager",
+ "vorqex-security",
+]
+
+[[package]]
 name = "vorqex-core"
 version = "0.1.0"
 dependencies = [

@@ -28,10 +28,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0012: Scripting Ecosystem Runtime Adapters](docs/adr/0012-scripting-runtimes.md)
   - [ADR-0013: Additional Runtimes & WebAssembly/WASI](docs/adr/0013-additional-and-wasm-runtimes.md)
   - [ADR-0014: Universal Build Engine & Build Cache](docs/adr/0014-universal-build-engine.md)
+  - [ADR-0015: Independent OCI Container Engine](docs/adr/0015-container-engine.md)
 
 ---
 
-## Current Status: Milestone 2 Complete (Phases 1–13)
+## Current Status: Phase 14 Complete (Milestone 3: Container Infrastructure)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -44,6 +45,7 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-toolchain-manager` | `crates/toolchain-manager` | Native toolchain discovery, bounded compilation with SHA-256 hashing, and `RuntimeAdapter`s for Rust, Go, C/C++, Assembly, and Objective-C |
 | `vorqex-runtime` | `crates/runtime` | Modular language ecosystem runtime adapters: .NET, JVM, Scripting (12 runtimes), Additional (Swift, Dart, Elixir, Erlang), and WebAssembly/WASI |
 | `vorqex-build-engine` | `crates/build-engine` | Multi-ecosystem build planning (9 ecosystems), deterministic SHA-256 fingerprinting, tamper-checked `BuildCache`, SBOM generation, and Ed25519 signing |
+| `vorqex-container-engine` | `crates/container-engine` | Independent, rootless-by-default OCI Runtime Spec v1.2 container engine with cross-OS capability enforcement and `ProcessEngine` supervision |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 
