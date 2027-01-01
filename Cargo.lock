@@ -1151,11 +1151,25 @@ dependencies = [
  "clap",
  "serde_json",
  "tracing",
+ "vorqex-build-engine",
+ "vorqex-compatibility",
  "vorqex-core",
+ "vorqex-database",
  "vorqex-runtime",
  "vorqex-runtime-manager",
+ "vorqex-security",
  "vorqex-toolchain-manager",
  "vorqex-xscript",
+]
+
+[[package]]
+name = "vorqex-compatibility"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "vorqex-core",
 ]
 
 [[package]]
@@ -1171,6 +1185,23 @@ dependencies = [
  "vorqex-process-engine",
  "vorqex-runtime-manager",
  "vorqex-security",
+]
+
+[[package]]
+name = "vorqex-control-plane"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "vorqex-core",
+ "vorqex-database",
+ "vorqex-orchestration",
+ "vorqex-runtime",
+ "vorqex-runtime-manager",
+ "vorqex-security",
+ "vorqex-toolchain-manager",
 ]
 
 [[package]]

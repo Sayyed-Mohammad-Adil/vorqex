@@ -1,0 +1,29 @@
+[package]
+name = "vorqex-control-plane"
+description = "Lightweight HTTP/JSON control plane API server for VORQEX"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "vorqex-control-plane"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+vorqex-core = { workspace = true }
+vorqex-database = { workspace = true }
+vorqex-orchestration = { workspace = true }
+vorqex-runtime = { workspace = true }
+vorqex-runtime-manager = { workspace = true }
+vorqex-security = { workspace = true }
+vorqex-toolchain-manager = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }

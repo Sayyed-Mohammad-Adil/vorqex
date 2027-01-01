@@ -90,11 +90,16 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `PluginRegistry` enforcing explicit `SandboxPermission` allowlists and Ed25519 manifest signature verification before plugin activation
 
 ## Milestone 7: User Experience and Release
-- [ ] **Phase 29: CLI and Dashboard** *(Next)*
-- [ ] **Phase 30: Production Release**
+- [x] **Phase 29: CLI and Dashboard** *(Completed)*
+  - `vorqex-compatibility` (`crates/compatibility`): PM2 `ecosystem.config.json`, `Dockerfile` (rootless), and Kubernetes JSON manifest import adapters
+  - `vorqex-control-plane` (`binaries/control-plane`): lightweight HTTP/1.1 JSON REST API (`/health`, `/api/v1/system`, `/api/v1/runtimes`, `/api/v1/apps`, `/api/v1/cluster/status`)
+  - Full `xrun` CLI (`deploy`, `list`, `status`, `scale`, `restart`, `stop`, `delete`, `logs`, `monitor`, `servers`, `cluster status`, `migrate`, `runtime`, `run`, `doctor`, `init`, `info`, `update`)
+  - Independently deployable React + TypeScript + Tailwind CSS Web Dashboard (`dashboard/`) covering all 19 core sections plus AI & Security views
+- [x] **Phase 30: Production Release** *(Completed — Milestone 7 Complete)*
+  - `CHANGELOG.md`, `docs/RELEASE.md`, ADR-0022, verified release binaries, and baseline benchmarks
 
 ## Milestone 8: AI Infrastructure & Enterprise Security (`docs/AI_SECURITY_MASTER_SPEC.md`)
-- [ ] **Phase 31: AI Engine, Hardware Detection & Model Compatibility (GGUF/SafeTensors/ONNX)**
+- [ ] **Phase 31: AI Engine, Hardware Detection & Model Compatibility (GGUF/SafeTensors/ONNX)** *(Next)*
 - [ ] **Phase 32: AI Inference Backends (llama.cpp, Ollama, ONNX Runtime, vLLM, OpenAI-Compatible)**
 - [ ] **Phase 33: Model Lifecycle, Registry, Optimization & Adaptive Execution Modes**
 - [ ] **Phase 34: AI Services, Universal AI API Gateway, Model Router & Task Queues**

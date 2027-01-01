@@ -35,10 +35,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0019: Networking, Load Balancing & Health Probes](docs/adr/0019-networking-lb-health.md)
   - [ADR-0020: Distributed Orchestration, Scheduling, Auto-Scaling & Auto-Healing](docs/adr/0020-distributed-orchestration.md)
   - [ADR-0021: XScript Language, Automation Engine & Sandboxed Plugin System](docs/adr/0021-xscript-automation-plugins.md)
+  - [ADR-0022: Full CLI, Control Plane API, Compatibility & Web Dashboard](docs/adr/0022-cli-control-plane-dashboard-compatibility.md)
 
 ---
 
-## Current Status: Milestone 6 Complete (Phases 1–28)
+## Current Status: Milestone 7 Complete (Phases 1–30)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -59,8 +60,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-orchestration` | `crates/orchestration` | Multi-node registry, intelligent scheduler, desired-state reconciliation, leader election, auto-scaling, and auto-healing |
 | `vorqex-xscript` | `crates/xscript` | Complete XScript lexer, AST, recursive-descent parser, and sandboxed interpreter with step-budget DoS protection |
 | `vorqex-automation` | `crates/automation` | Bounded job queue with dead-lettering, event/schedule automation engine, and Ed25519-verified sandboxed plugin registry |
-| `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun run <script.xs>`, `xrun --version`) |
+| `vorqex-compatibility` | `crates/compatibility` | Migration & compatibility adapters for PM2 `ecosystem.config.json`, `Dockerfile` (rootless), and Kubernetes JSON |
+| `xrun` | `binaries/cli` | Unified CLI (`deploy`, `list`, `status`, `scale`, `restart`, `stop`, `delete`, `logs`, `monitor`, `runtime`, `run`, `migrate`, `servers`, `cluster`, `doctor`, `init`, `info`, `update`) |
+| `vorqex-control-plane` | `binaries/control-plane` | Lightweight HTTP/1.1 JSON control plane REST API server for CLI and Web Dashboard |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
+| `dashboard` | `dashboard/` | Independently deployable React + TypeScript + Tailwind CSS Web Dashboard (19 core + AI & Security views) |
 
 ---
 

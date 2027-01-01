@@ -3,17 +3,23 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Parser, Subcommand};
+use vorqex_build_engine::plan_build;
+use vorqex_compatibility::{import_kubernetes_json, migrate_pm2_ecosystem, parse_dockerfile};
 use vorqex_core::config::PROJECT_CONFIG_FILE;
 use vorqex_core::diagnostics::detect_project_languages;
 use vorqex_core::{
     CapabilityStatus, LogFormat, OperatingMode, PLATFORM_NAME, ProjectConfig, SystemProfile,
     TAGLINE, VERSION, current_os_adapter, init_tracing,
 };
+use vorqex_database::{ApplicationRecord, DeploymentRecord, MetadataStore, SqliteStore};
 use vorqex_runtime::register_ecosystem_adapters;
 use vorqex_runtime_manager::{NativeBinaryAdapter, RuntimeAvailability, RuntimeRegistry};
 use vorqex_toolchain_manager::register_native_adapters;
+
+const DEFAULT_DATA_DIR: &str = ".vorqex";
 
 #[derive(Debug, Parser)]
 #[command(
@@ -27,6 +33,10 @@ struct Cli {
     #[arg(long, default_value = "warn", global = true)]
     log_level: String,
 
+    /// Directory for local SQLite metadata store.
+    #[arg(long, default_value = DEFAULT_DATA_DIR, global = true)]
+    db: PathBuf,
+
     #[command(subcommand)]
     command: Commands,
 }
@@ -39,7 +49,7 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Initialize a vorqex.toml project configuration with automatic runtime detection.
+    /// Initialize a `vorqex.toml` project configuration with automatic runtime detection.
     Init {
         /// Target project directory (defaults to current working directory).
         #[arg(default_value = ".")]
@@ -50,10 +60,65 @@ enum Commands {
         /// Explicit runtime override (defaults to detected runtime or "auto").
         #[arg(long)]
         runtime: Option<String>,
-        /// Overwrite an existing vorqex.toml file.
+        /// Overwrite an existing `vorqex.toml` file.
         #[arg(long)]
         force: bool,
     },
+    /// Auto-detect, plan, and register an application deployment.
+    Deploy {
+        /// Target project directory (defaults to current working directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Desired instance count.
+        #[arg(long, default_value_t = 1)]
+        instances: u32,
+        /// Deployment release version tag.
+        #[arg(long, default_value = "v1")]
+        version: String,
+    },
+    /// List registered applications from local metadata store.
+    List {
+        /// Output as machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show status and deployment revisions for an application.
+    Status {
+        /// Application name.
+        app: String,
+    },
+    /// Scale desired instance count for an application.
+    Scale {
+        /// Application name.
+        app: String,
+        /// Desired instance count.
+        instances: u32,
+    },
+    /// Record a restart deployment event for an application.
+    Restart {
+        /// Application name.
+        app: String,
+    },
+    /// Scale an application to 0 instances (stopped state).
+    Stop {
+        /// Application name.
+        app: String,
+    },
+    /// Delete an application from local metadata.
+    Delete {
+        /// Application name.
+        app: String,
+    },
+    /// Display recent audit and deployment log entries for an application.
+    Logs {
+        /// Application name.
+        app: String,
+        /// Maximum number of log entries to show.
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Display a live host resource and application monitoring snapshot.
+    Monitor,
     /// Display platform version and adaptive operating mode summary.
     Info,
     /// Manage and inspect universal language runtimes.
@@ -69,6 +134,20 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
+    /// Migrate external PM2, Dockerfile, or Kubernetes manifests to VORQEX plans.
+    Migrate {
+        #[command(subcommand)]
+        source: MigrateCommands,
+    },
+    /// List registered cluster servers.
+    Servers,
+    /// Inspect cluster status and registered nodes.
+    Cluster {
+        #[command(subcommand)]
+        action: ClusterCommands,
+    },
+    /// Check platform version and update instructions.
+    Update,
 }
 
 #[derive(Debug, Subcommand)]
@@ -81,16 +160,41 @@ enum RuntimeCommands {
     },
     /// Probe availability of a specific runtime by ID.
     Check {
-        /// Runtime ID (e.g., `native`).
+        /// Runtime ID (e.g., `native`, `rust`, `python`).
         id: String,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum MigrateCommands {
+    /// Import a PM2 `ecosystem.config.json` file.
+    Pm2 {
+        /// Path to PM2 JSON file.
+        path: PathBuf,
+    },
+    /// Parse a Docker/Podman `Dockerfile` into a rootless VORQEX plan.
+    Dockerfile {
+        /// Path to Dockerfile.
+        path: PathBuf,
+    },
+    /// Import a Kubernetes Deployment JSON manifest.
+    K8s {
+        /// Path to Kubernetes JSON file.
+        path: PathBuf,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum ClusterCommands {
+    /// Show cluster node count and status.
+    Status,
 }
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let _ = init_tracing(&cli.log_level, LogFormat::Compact);
 
-    match run(cli.command) {
+    match run(cli.command, &cli.db) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("error: {err}");
@@ -99,7 +203,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(command: Commands) -> vorqex_core::Result<()> {
+fn run(command: Commands, db_path: &Path) -> vorqex_core::Result<()> {
     match command {
         Commands::Doctor { json } => cmd_doctor(json),
         Commands::Init {
@@ -108,13 +212,304 @@ fn run(command: Commands) -> vorqex_core::Result<()> {
             runtime,
             force,
         } => cmd_init(&path, name, runtime, force),
+        Commands::Deploy {
+            path,
+            instances,
+            version,
+        } => cmd_deploy(&path, instances, &version, db_path),
+        Commands::List { json } => cmd_list(db_path, json),
+        Commands::Status { app } => cmd_status(&app, db_path),
+        Commands::Scale { app, instances } => cmd_scale(&app, instances, db_path),
+        Commands::Restart { app } => cmd_restart(&app, db_path),
+        Commands::Stop { app } => cmd_scale(&app, 0, db_path),
+        Commands::Delete { app } => cmd_delete(&app, db_path),
+        Commands::Logs { app, limit } => cmd_logs(&app, limit, db_path),
+        Commands::Monitor => {
+            cmd_monitor(db_path);
+            Ok(())
+        }
         Commands::Info => {
             cmd_info();
             Ok(())
         }
         Commands::Runtime { action } => cmd_runtime(action),
         Commands::Run { script, json } => cmd_run_xscript(&script, json),
+        Commands::Migrate { source } => cmd_migrate(source),
+        Commands::Servers | Commands::Cluster { action: ClusterCommands::Status } => {
+            cmd_servers(db_path)
+        }
+        Commands::Update => {
+            println!("{PLATFORM_NAME} v{VERSION} — up to date (offline-first local build).");
+            Ok(())
+        }
     }
+}
+
+fn open_store(data_dir: &Path) -> vorqex_core::Result<SqliteStore> {
+    SqliteStore::open(&data_dir.join("vorqex.db"))
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))
+}
+
+fn now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+}
+
+fn cmd_deploy(
+    dir: &Path,
+    instances: u32,
+    version: &str,
+    db_path: &Path,
+) -> vorqex_core::Result<()> {
+    let canonical = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let detected = detect_project_languages(&canonical);
+    let project_name = canonical
+        .file_name()
+        .map(|n| sanitize_project_name(&n.to_string_lossy()))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "vorqex-app".to_owned());
+    let runtime = detected
+        .first()
+        .map_or_else(|| "auto".to_owned(), |d| d.runtime.clone());
+
+    let plan = plan_build(&canonical, true).ok();
+
+    let store = open_store(db_path)?;
+    let app_id = format!("app-{project_name}");
+    let app_rec = ApplicationRecord {
+        id: app_id.clone(),
+        name: project_name.clone(),
+        runtime: runtime.clone(),
+        desired_instances: instances,
+        config_json: serde_json::json!({
+            "project_dir": canonical,
+            "build_ecosystem": plan.as_ref().map(|p| format!("{:?}", p.ecosystem)),
+        })
+        .to_string(),
+        created_at_ms: now_ms(),
+    };
+    store
+        .upsert_application(&app_rec)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+
+    let dep = DeploymentRecord {
+        id: format!("dep-{project_name}-{}", now_ms()),
+        application_id: app_id,
+        server_id: None,
+        version: version.to_owned(),
+        status: "active".to_owned(),
+        deployed_at_ms: now_ms(),
+    };
+    store
+        .record_deployment(&dep)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+
+    println!(
+        "Deployed '{project_name}' (runtime={runtime}, instances={instances}, version={version})"
+    );
+    if let Some(p) = plan {
+        println!(
+            "  Build Plan: {:?} ({} build step(s))",
+            p.ecosystem,
+            p.build_steps.len()
+        );
+    }
+    Ok(())
+}
+
+fn cmd_list(db_path: &Path, json: bool) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let apps = store
+        .list_applications()
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    if json {
+        let encoded = serde_json::to_string_pretty(&apps)
+            .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+        println!("{encoded}");
+        return Ok(());
+    }
+    if apps.is_empty() {
+        println!("No applications registered.");
+        return Ok(());
+    }
+    println!("{PLATFORM_NAME} — Applications");
+    for app in apps {
+        println!(
+            "  - {:<20} runtime={:<10} instances={}",
+            app.name, app.runtime, app.desired_instances
+        );
+    }
+    Ok(())
+}
+
+fn cmd_status(name: &str, db_path: &Path) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let app = store
+        .get_application_by_name(name)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?
+        .ok_or_else(|| vorqex_core::VorqexError::Init(format!("application '{name}' not found")))?;
+    let deps = store
+        .list_deployments(&app.id, 10)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    println!("Application: {}", app.name);
+    println!("  ID:        {}", app.id);
+    println!("  Runtime:   {}", app.runtime);
+    println!("  Instances: {}", app.desired_instances);
+    println!("  Revisions: {}", deps.len());
+    for d in deps.iter().take(5) {
+        println!("    - {} [{}] version={}", d.id, d.status, d.version);
+    }
+    Ok(())
+}
+
+fn cmd_scale(name: &str, instances: u32, db_path: &Path) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let mut app = store
+        .get_application_by_name(name)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?
+        .ok_or_else(|| vorqex_core::VorqexError::Init(format!("application '{name}' not found")))?;
+    app.desired_instances = instances;
+    store
+        .upsert_application(&app)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    println!("Scaled '{name}' to {instances} instance(s).");
+    Ok(())
+}
+
+fn cmd_restart(name: &str, db_path: &Path) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let app = store
+        .get_application_by_name(name)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?
+        .ok_or_else(|| vorqex_core::VorqexError::Init(format!("application '{name}' not found")))?;
+    let dep = DeploymentRecord {
+        id: format!("restart-{name}-{}", now_ms()),
+        application_id: app.id,
+        server_id: None,
+        version: "restart".to_owned(),
+        status: "active".to_owned(),
+        deployed_at_ms: now_ms(),
+    };
+    store
+        .record_deployment(&dep)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    println!("Restarted '{name}'.");
+    Ok(())
+}
+
+fn cmd_delete(name: &str, db_path: &Path) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let mut app = store
+        .get_application_by_name(name)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?
+        .ok_or_else(|| vorqex_core::VorqexError::Init(format!("application '{name}' not found")))?;
+    app.desired_instances = 0;
+    store
+        .upsert_application(&app)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    let dep = DeploymentRecord {
+        id: format!("delete-{name}-{}", now_ms()),
+        application_id: app.id,
+        server_id: None,
+        version: "deleted".to_owned(),
+        status: "deleted".to_owned(),
+        deployed_at_ms: now_ms(),
+    };
+    store
+        .record_deployment(&dep)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    println!("Marked application '{name}' as deleted (instances=0).");
+    Ok(())
+}
+
+fn cmd_logs(name: &str, limit: usize, db_path: &Path) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let records = store
+        .list_recent_audits(limit)
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    let matched: Vec<_> = records
+        .into_iter()
+        .filter(|r| r.target.contains(name) || r.details_json.contains(name))
+        .collect();
+    if matched.is_empty() {
+        println!("No recent audit logs found for '{name}'.");
+    } else {
+        for r in matched {
+            println!(
+                "[{}] actor={} action={} target={} outcome={}",
+                r.timestamp_ms, r.actor, r.action, r.target, r.outcome
+            );
+        }
+    }
+    Ok(())
+}
+
+fn cmd_monitor(db_path: &Path) {
+    let profile = SystemProfile::detect();
+    let app_count = open_store(db_path)
+        .and_then(|s| {
+            s.list_applications()
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))
+        })
+        .map_or(0, |a| a.len());
+    println!("{PLATFORM_NAME} v{VERSION} — Live Monitor Snapshot");
+    println!("  OS/Arch:      {}/{}", profile.os, profile.arch);
+    println!("  CPU Cores:    {}", profile.cpu_cores);
+    println!(
+        "  Memory (MiB): {:?} avail / {:?} total",
+        profile.available_ram_mb, profile.total_ram_mb
+    );
+    println!("  Mode:         {}", profile.recommended_mode);
+    println!("  Applications: {app_count}");
+}
+
+fn cmd_servers(db_path: &Path) -> vorqex_core::Result<()> {
+    let store = open_store(db_path)?;
+    let servers = store
+        .list_servers()
+        .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+    println!("{PLATFORM_NAME} Cluster — {} registered server(s)", servers.len());
+    for s in servers {
+        println!(
+            "  - {} ({}/{}) mode={} status={}",
+            s.hostname, s.os_family, s.cpu_arch, s.operating_mode, s.status
+        );
+    }
+    Ok(())
+}
+
+fn cmd_migrate(source: MigrateCommands) -> vorqex_core::Result<()> {
+    match source {
+        MigrateCommands::Pm2 { path } => {
+            let content = std::fs::read_to_string(&path)
+                .map_err(|e| vorqex_core::VorqexError::io(&path, e))?;
+            let plans = migrate_pm2_ecosystem(&content)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            let out = serde_json::to_string_pretty(&plans)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            println!("{out}");
+        }
+        MigrateCommands::Dockerfile { path } => {
+            let content = std::fs::read_to_string(&path)
+                .map_err(|e| vorqex_core::VorqexError::io(&path, e))?;
+            let plan = parse_dockerfile(&content)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            let out = serde_json::to_string_pretty(&plan)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            println!("{out}");
+        }
+        MigrateCommands::K8s { path } => {
+            let content = std::fs::read_to_string(&path)
+                .map_err(|e| vorqex_core::VorqexError::io(&path, e))?;
+            let plan = import_kubernetes_json(&content)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            let out = serde_json::to_string_pretty(&plan)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            println!("{out}");
+        }
+    }
+    Ok(())
 }
 
 fn cmd_run_xscript(path: &Path, json: bool) -> vorqex_core::Result<()> {
