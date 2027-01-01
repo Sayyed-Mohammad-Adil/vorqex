@@ -12,6 +12,7 @@ use vorqex_core::{
     TAGLINE, VERSION, current_os_adapter, init_tracing,
 };
 use vorqex_runtime_manager::{NativeBinaryAdapter, RuntimeAvailability, RuntimeRegistry};
+use vorqex_toolchain_manager::register_native_adapters;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -109,6 +110,7 @@ fn run(command: Commands) -> vorqex_core::Result<()> {
 fn build_cli_registry() -> RuntimeRegistry {
     let reg = RuntimeRegistry::new();
     let _ = reg.register(Arc::new(NativeBinaryAdapter::new()));
+    register_native_adapters(&reg);
     reg
 }
 

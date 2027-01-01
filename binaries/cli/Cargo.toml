@@ -20,3 +20,4 @@ serde_json = { workspace = true }
 tracing = { workspace = true }
 vorqex-core = { workspace = true }
 vorqex-runtime-manager = { workspace = true }
+vorqex-toolchain-manager = { workspace = true }

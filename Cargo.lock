@@ -1115,6 +1115,7 @@ dependencies = [
  "tracing",
  "vorqex-core",
  "vorqex-runtime-manager",
+ "vorqex-toolchain-manager",
 ]
 
 [[package]]
@@ -1217,6 +1218,21 @@ dependencies = [
  "vorqex-core",
  "vorqex-database",
  "zeroize",
+]
+
+[[package]]
+name = "vorqex-toolchain-manager"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "vorqex-core",
+ "vorqex-native-engine",
+ "vorqex-process-engine",
+ "vorqex-runtime-manager",
+ "vorqex-security",
 ]
 
 [[package]]

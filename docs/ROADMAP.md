@@ -33,8 +33,10 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `vorqex-native-engine` crate (`crates/native-engine`): zero-dependency cross-OS binary inspector (`ELF`, `PE`, `Mach-O`, `WASM` detection, shebang scripts), SHA-256 pinning, Ed25519 `SignedArtifact` runtime verification before spawn, supervised execution via `ProcessEngine`, and timeout-bounded `run_once` execution
 - [x] **Phase 7: Runtime Manager** *(Completed)*
   - `vorqex-runtime-manager` crate (`crates/runtime-manager`): common `RuntimeAdapter` trait, Lazy Runtime Loader & `RuntimeRegistry` with cached availability probing, cross-platform `find_in_path` / `probe_version`, built-in `NativeBinaryAdapter`, Universal Execution API (`RuntimeManager::execute_app` with `"auto"` detection & `runtime_configs` persistence), and `xrun runtime list` / `xrun runtime check` CLI commands
-- [ ] **Phase 8: Native Toolchain Manager** *(Next)*
-- [ ] **Phase 9: .NET Runtime**
+- [x] **Phase 8: Native Toolchain Manager** *(Completed)*
+  - `vorqex-toolchain-manager` crate (`crates/toolchain-manager`): lazy discovery and bounded-timeout compilation for C (GCC/Clang), C++ (G++/Clang++), Assembly (NASM/GAS), Rust (`rustc`/Cargo), Go, and Objective-C (Clang) with SHA-256 artifact hashing
+  - `RuntimeAdapter` implementations (`RustRuntimeAdapter`, `GoRuntimeAdapter`, `CCppRuntimeAdapter`, `AssemblyRuntimeAdapter`, `ObjectiveCRuntimeAdapter`) registered into `xrun runtime list`
+- [ ] **Phase 9: .NET Runtime** *(Next)*
 - [ ] **Phase 10: JVM Runtime**
 - [ ] **Phase 11: Scripting Runtimes**
 - [ ] **Phase 12: Additional Runtimes**
