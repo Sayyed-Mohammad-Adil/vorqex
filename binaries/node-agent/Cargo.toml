@@ -1,0 +1,21 @@
+[package]
+name = "vorqex-node-agent"
+description = "Lightweight VORQEX node agent supporting Nano through Enterprise operating modes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "vorqex-agent"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+vorqex-core = { workspace = true }

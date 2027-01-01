@@ -1,0 +1,207 @@
+//! `xrun` — Unified CLI for the VORQEX Universal Runtime & Infrastructure Platform.
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use clap::{Parser, Subcommand};
+use vorqex_core::config::PROJECT_CONFIG_FILE;
+use vorqex_core::diagnostics::detect_project_languages;
+use vorqex_core::{
+    LogFormat, OperatingMode, PLATFORM_NAME, ProjectConfig, SystemProfile, TAGLINE, VERSION,
+    init_tracing,
+};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "xrun",
+    version = VERSION,
+    about = "VORQEX — Universal Runtime & Infrastructure Platform CLI",
+    long_about = "One Platform. Every Runtime. Every Server."
+)]
+struct Cli {
+    /// Log level filter (e.g., error, warn, info, debug).
+    #[arg(long, default_value = "warn", global = true)]
+    log_level: String,
+
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Debug, Subcommand)]
+enum Commands {
+    /// Inspect host hardware, operating mode recommendation, and security isolation readiness.
+    Doctor {
+        /// Output diagnostics as machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Initialize a vorqex.toml project configuration with automatic runtime detection.
+    Init {
+        /// Target project directory (defaults to current working directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Explicit application name (defaults to directory name).
+        #[arg(long)]
+        name: Option<String>,
+        /// Explicit runtime override (defaults to detected runtime or "auto").
+        #[arg(long)]
+        runtime: Option<String>,
+        /// Overwrite an existing vorqex.toml file.
+        #[arg(long)]
+        force: bool,
+    },
+    /// Display platform version and adaptive operating mode summary.
+    Info,
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let _ = init_tracing(&cli.log_level, LogFormat::Compact);
+
+    match run(cli.command) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("error: {err}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(command: Commands) -> vorqex_core::Result<()> {
+    match command {
+        Commands::Doctor { json } => cmd_doctor(json),
+        Commands::Init {
+            path,
+            name,
+            runtime,
+            force,
+        } => cmd_init(&path, name, runtime, force),
+        Commands::Info => {
+            cmd_info();
+            Ok(())
+        }
+    }
+}
+
+fn cmd_doctor(json: bool) -> vorqex_core::Result<()> {
+    let profile = SystemProfile::detect();
+
+    if json {
+        let output = serde_json::to_string_pretty(&profile)
+            .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+        println!("{output}");
+        return Ok(());
+    }
+
+    println!("{PLATFORM_NAME} v{VERSION} — System Diagnostics");
+    println!("  OS / Arch:         {}/{}", profile.os, profile.arch);
+    println!("  CPU Cores:         {}", profile.cpu_cores);
+    match (profile.total_ram_mb, profile.available_ram_mb) {
+        (Some(total), Some(avail)) => {
+            println!("  Memory:            {avail} MiB available / {total} MiB total");
+        }
+        (Some(total), None) => println!("  Memory:            {total} MiB total"),
+        _ => println!("  Memory:            unavailable"),
+    }
+    if let Some(rss) = profile.process_rss_kb {
+        println!("  CLI Process RSS:   {rss} KiB");
+    }
+    println!("  Recommended Mode:  {}", profile.recommended_mode);
+    println!(
+        "  Rootless:          {} (euid: {})",
+        if profile.security.rootless { "yes" } else { "no (running as root)" },
+        profile
+            .security
+            .effective_uid
+            .map_or_else(|| "unknown".to_owned(), |u| u.to_string())
+    );
+    println!(
+        "  cgroups v2:        {}",
+        if profile.security.cgroups_v2_available { "available" } else { "not detected" }
+    );
+    println!(
+        "  User Namespaces:   {}",
+        if profile.security.user_namespaces_available { "available" } else { "not detected" }
+    );
+
+    Ok(())
+}
+
+fn cmd_init(
+    dir: &Path,
+    explicit_name: Option<String>,
+    explicit_runtime: Option<String>,
+    force: bool,
+) -> vorqex_core::Result<()> {
+    let canonical = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let detected = detect_project_languages(&canonical);
+
+    let project_name = explicit_name.unwrap_or_else(|| {
+        canonical
+            .file_name()
+            .map(|n| sanitize_project_name(&n.to_string_lossy()))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "vorqex-app".to_owned())
+    });
+
+    let runtime = explicit_runtime.unwrap_or_else(|| {
+        detected
+            .first()
+            .map_or_else(|| "auto".to_owned(), |d| d.runtime.clone())
+    });
+
+    let config = ProjectConfig::new(project_name, runtime);
+    let target = dir.join(PROJECT_CONFIG_FILE);
+    config.save_to_file(&target, force)?;
+
+    println!("Initialized {} for project '{}'", target.display(), config.name);
+    if detected.is_empty() {
+        println!("  Runtime: {} (no language markers detected)", config.runtime);
+    } else {
+        let markers: Vec<String> = detected
+            .iter()
+            .map(|d| format!("{} ({})", d.runtime, d.marker))
+            .collect();
+        println!("  Detected: {}", markers.join(", "));
+        println!("  Selected Runtime: {}", config.runtime);
+    }
+    Ok(())
+}
+
+fn sanitize_project_name(raw: &str) -> String {
+    raw.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c.to_ascii_lowercase()
+            } else {
+                '-'
+            }
+        })
+        .collect::<String>()
+        .trim_matches('-')
+        .to_owned()
+}
+
+fn cmd_info() {
+    println!("{PLATFORM_NAME} v{VERSION}");
+    println!("{TAGLINE}");
+    println!();
+    println!("Adaptive Operating Modes:");
+    for mode in [
+        OperatingMode::Nano,
+        OperatingMode::Lite,
+        OperatingMode::Standard,
+        OperatingMode::Full,
+        OperatingMode::Enterprise,
+    ] {
+        let target = mode
+            .target_idle_ram_mb()
+            .map_or_else(|| "adaptive".to_owned(), |mb| format!("<{mb} MB idle"));
+        println!(
+            "  - {:<10} | channel_cap={:<4} | idle_target={}",
+            mode.as_str(),
+            mode.default_channel_capacity(),
+            target
+        );
+    }
+}
