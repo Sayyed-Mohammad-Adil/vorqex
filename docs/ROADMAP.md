@@ -42,8 +42,11 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `vorqex_runtime::jvm`: detects Java (Maven/Gradle), Kotlin (`build.gradle.kts`), Scala (`build.sbt`), Groovy, Clojure (`deps.edn`/`project.clj`), and standalone `.jar` artifacts; lazily probes `java -version`; launches with memory-aware flags (`-XX:+UseContainerSupport`, `-XX:MaxRAMPercentage=75.0`); registered into `xrun runtime list`
 - [x] **Phase 11: Scripting Runtimes** *(Completed)*
   - `vorqex_runtime::scripting`: data-driven `ScriptingRuntimeAdapter` covering all 12 scripting runtimes (`nodejs`, `deno`, `bun`, `python`, `php`, `ruby`, `lua`, `perl`, `r`, `julia`, `haskell`, `ocaml`) with Python `.venv` auto-resolution, Node.js `package.json` `"main"` detection, Deno/Bun `run` prefixing, and live `xrun runtime list` integration
-- [ ] **Phase 12: Additional Runtimes** *(Next)*
-- [ ] **Phase 13: Universal Build Engine**
+- [x] **Phase 12: Additional Runtimes** *(Completed)*
+  - `vorqex_runtime::additional`: lazy adapters for Swift (with `python-swiftclient` disambiguation), Dart, Elixir (BEAM/Mix), and Erlang/OTP
+  - `vorqex_runtime::wasm`: WebAssembly / WASI adapter (`wasmtime`, `wasmer`, `wazero`, `wasm3`) with pre-execution `\0asm` binary header validation and sandboxed `--dir=.` preopens
+  - All 25 universal language & execution format adapters registered lazily in `xrun runtime list`
+- [ ] **Phase 13: Universal Build Engine** *(Next)*
 
 ## Milestone 3: Container Infrastructure
 - [ ] **Phase 14: Container Engine**
