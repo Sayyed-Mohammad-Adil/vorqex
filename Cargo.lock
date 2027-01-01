@@ -1114,6 +1114,7 @@ dependencies = [
  "serde_json",
  "tracing",
  "vorqex-core",
+ "vorqex-runtime-manager",
 ]
 
 [[package]]
@@ -1179,6 +1180,21 @@ dependencies = [
  "tokio",
  "tracing",
  "vorqex-core",
+ "vorqex-security",
+]
+
+[[package]]
+name = "vorqex-runtime-manager"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "vorqex-core",
+ "vorqex-database",
+ "vorqex-process-engine",
  "vorqex-security",
 ]
 

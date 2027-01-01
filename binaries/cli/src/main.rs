@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use clap::{Parser, Subcommand};
 use vorqex_core::config::PROJECT_CONFIG_FILE;
@@ -10,6 +11,7 @@ use vorqex_core::{
     CapabilityStatus, LogFormat, OperatingMode, PLATFORM_NAME, ProjectConfig, SystemProfile,
     TAGLINE, VERSION, current_os_adapter, init_tracing,
 };
+use vorqex_runtime_manager::{NativeBinaryAdapter, RuntimeAvailability, RuntimeRegistry};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -52,6 +54,26 @@ enum Commands {
     },
     /// Display platform version and adaptive operating mode summary.
     Info,
+    /// Manage and inspect universal language runtimes.
+    Runtime {
+        #[command(subcommand)]
+        action: RuntimeCommands,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum RuntimeCommands {
+    /// List registered runtimes and lazily probe availability.
+    List {
+        /// Output as machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Probe availability of a specific runtime by ID.
+    Check {
+        /// Runtime ID (e.g., `native`).
+        id: String,
+    },
 }
 
 fn main() -> ExitCode {
@@ -78,6 +100,55 @@ fn run(command: Commands) -> vorqex_core::Result<()> {
         } => cmd_init(&path, name, runtime, force),
         Commands::Info => {
             cmd_info();
+            Ok(())
+        }
+        Commands::Runtime { action } => cmd_runtime(action),
+    }
+}
+
+fn build_cli_registry() -> RuntimeRegistry {
+    let reg = RuntimeRegistry::new();
+    let _ = reg.register(Arc::new(NativeBinaryAdapter::new()));
+    reg
+}
+
+fn cmd_runtime(action: RuntimeCommands) -> vorqex_core::Result<()> {
+    let registry = build_cli_registry();
+    match action {
+        RuntimeCommands::List { json } => {
+            let summaries = registry
+                .list(true)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            if json {
+                let output = serde_json::to_string_pretty(&summaries)
+                    .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+                println!("{output}");
+                return Ok(());
+            }
+            println!("{PLATFORM_NAME} v{VERSION} — Registered Runtimes");
+            for item in summaries {
+                let status = match item.availability {
+                    Some(RuntimeAvailability::Installed { version, .. }) => {
+                        format!("installed ({})", version.unwrap_or_else(|| "ready".to_owned()))
+                    }
+                    Some(RuntimeAvailability::NotInstalled { .. }) => "not installed".to_owned(),
+                    Some(RuntimeAvailability::Unavailable { reason }) => {
+                        format!("unavailable ({reason})")
+                    }
+                    None => "not probed".to_owned(),
+                };
+                println!(
+                    "  - {:<12} {:<24} [{:?}] -> {}",
+                    item.descriptor.id, item.descriptor.display_name, item.descriptor.ecosystem, status
+                );
+            }
+            Ok(())
+        }
+        RuntimeCommands::Check { id } => {
+            let avail = registry
+                .check_availability(&id)
+                .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
+            println!("{id}: {avail:?}");
             Ok(())
         }
     }

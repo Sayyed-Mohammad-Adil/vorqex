@@ -1,0 +1,24 @@
+[package]
+name = "vorqex-runtime-manager"
+description = "Universal runtime registry, lazy runtime loader, cross-platform toolchain probing, and unified execution API for VORQEX"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+vorqex-core = { workspace = true }
+vorqex-database = { workspace = true }
+vorqex-process-engine = { workspace = true }
+vorqex-security = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

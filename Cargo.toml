@@ -6,6 +6,7 @@ members = [
     "crates/security",
     "crates/process-engine",
     "crates/native-engine",
+    "crates/runtime-manager",
     "binaries/cli",
     "binaries/node-agent",
 ]
@@ -34,6 +35,7 @@ vorqex-core = { path = "crates/core" }
 vorqex-database = { path = "crates/database" }
 vorqex-native-engine = { path = "crates/native-engine" }
 vorqex-process-engine = { path = "crates/process-engine" }
+vorqex-runtime-manager = { path = "crates/runtime-manager" }
 vorqex-security = { path = "crates/security" }
 aes-gcm = "0.10"
 argon2 = "0.5"
