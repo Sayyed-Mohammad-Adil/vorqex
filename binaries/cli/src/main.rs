@@ -7,8 +7,8 @@ use clap::{Parser, Subcommand};
 use vorqex_core::config::PROJECT_CONFIG_FILE;
 use vorqex_core::diagnostics::detect_project_languages;
 use vorqex_core::{
-    LogFormat, OperatingMode, PLATFORM_NAME, ProjectConfig, SystemProfile, TAGLINE, VERSION,
-    init_tracing,
+    CapabilityStatus, LogFormat, OperatingMode, PLATFORM_NAME, ProjectConfig, SystemProfile,
+    TAGLINE, VERSION, current_os_adapter, init_tracing,
 };
 
 #[derive(Debug, Parser)]
@@ -85,9 +85,17 @@ fn run(command: Commands) -> vorqex_core::Result<()> {
 
 fn cmd_doctor(json: bool) -> vorqex_core::Result<()> {
     let profile = SystemProfile::detect();
+    let adapter = current_os_adapter();
+    let capabilities = adapter.capabilities();
 
     if json {
-        let output = serde_json::to_string_pretty(&profile)
+        let payload = serde_json::json!({
+            "system": profile,
+            "os_adapter": adapter.adapter_name(),
+            "service_manager": adapter.service_manager_name(),
+            "capabilities": capabilities,
+        });
+        let output = serde_json::to_string_pretty(&payload)
             .map_err(|e| vorqex_core::VorqexError::Init(e.to_string()))?;
         println!("{output}");
         return Ok(());
@@ -95,6 +103,11 @@ fn cmd_doctor(json: bool) -> vorqex_core::Result<()> {
 
     println!("{PLATFORM_NAME} v{VERSION} — System Diagnostics");
     println!("  OS / Arch:         {}/{}", profile.os, profile.arch);
+    println!("  OS Adapter:        {}", adapter.adapter_name());
+    println!(
+        "  Service Manager:   {}",
+        adapter.service_manager_name().unwrap_or("none")
+    );
     println!("  CPU Cores:         {}", profile.cpu_cores);
     match (profile.total_ram_mb, profile.available_ram_mb) {
         (Some(total), Some(avail)) => {
@@ -115,14 +128,15 @@ fn cmd_doctor(json: bool) -> vorqex_core::Result<()> {
             .effective_uid
             .map_or_else(|| "unknown".to_owned(), |u| u.to_string())
     );
-    println!(
-        "  cgroups v2:        {}",
-        if profile.security.cgroups_v2_available { "available" } else { "not detected" }
-    );
-    println!(
-        "  User Namespaces:   {}",
-        if profile.security.user_namespaces_available { "available" } else { "not detected" }
-    );
+    println!("  OS Capabilities:");
+    for (cap, status) in &capabilities.entries {
+        let label = match status {
+            CapabilityStatus::Supported => "supported".to_owned(),
+            CapabilityStatus::Unavailable(reason) => format!("unavailable ({reason})"),
+            CapabilityStatus::UnsupportedOnOs => "unsupported".to_owned(),
+        };
+        println!("    - {:<22} {label}", cap.as_str());
+    }
 
     Ok(())
 }

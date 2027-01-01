@@ -12,17 +12,20 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 - **Master Architecture Specification:** [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md)
 - **30-Phase Development Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
 - **AI Agent Development Rules:** [AGENTS.md](AGENTS.md)
-- **Architecture Decision Records:** [docs/adr/0001-project-foundation.md](docs/adr/0001-project-foundation.md)
+- **Architecture Decision Records:**
+  - [ADR-0001: Project Foundation](docs/adr/0001-project-foundation.md)
+  - [ADR-0002: Cross-Platform OS Abstraction Layer](docs/adr/0002-cross-platform-os-abstraction.md)
+  - [ADR-0003: Core Engine Architecture](docs/adr/0003-core-engine-architecture.md)
 
 ---
 
-## Current Status: Phase 1 Complete (Milestone 1: Foundation)
+## Current Status: Phase 2 Complete (Milestone 1: Foundation)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
-| `vorqex-core` | `crates/core` | Unified errors, adaptive operating modes (`Nano`–`Enterprise`), zero-dep host & security diagnostics, validated TOML config, structured tracing |
+| `vorqex-core` | `crates/core` | Unified errors, adaptive operating modes (`Nano`–`Enterprise`), Cross-Platform OS Abstraction Layer (Linux, Windows, macOS, BSD, Android), Core Engine (`EventBus`, `StateStore`, `LifecycleManager`, `TaskManager`, `PolicyEngine`), validated TOML config, tracing |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun --version`) |
-| `vorqex-agent` | `binaries/node-agent` | Minimal Tokio node agent with mode-based worker sizing and graceful shutdown |
+| `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` with mode-based worker sizing and graceful shutdown |
 
 ---
 

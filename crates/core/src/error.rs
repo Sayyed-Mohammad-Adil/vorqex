@@ -41,6 +41,53 @@ pub enum VorqexError {
     /// Failed to initialize tracing or runtime infrastructure.
     #[error("initialization error: {0}")]
     Init(String),
+
+    /// Requested OS capability is unsupported or unavailable on this host.
+    #[error("unsupported capability '{capability}' on {os}: {reason}")]
+    UnsupportedCapability {
+        /// Active operating system identifier.
+        os: String,
+        /// Requested capability identifier.
+        capability: String,
+        /// Human-readable explanation.
+        reason: String,
+    },
+
+    /// A bounded resource limit (queue, state store, concurrency) was exceeded.
+    #[error("capacity limit exceeded for {resource}: max {limit}")]
+    CapacityExceeded {
+        /// Name of the bounded resource.
+        resource: String,
+        /// Configured upper bound.
+        limit: usize,
+    },
+
+    /// An action was denied by the policy engine.
+    #[error("policy denied action '{action}': {reason}")]
+    PolicyDenied {
+        /// Action identifier that was evaluated.
+        action: String,
+        /// Denial reason returned by the matching policy rule.
+        reason: String,
+    },
+
+    /// Component lifecycle transition error.
+    #[error("lifecycle error in component '{component}': {reason}")]
+    Lifecycle {
+        /// Component name.
+        component: String,
+        /// Failure details.
+        reason: String,
+    },
+
+    /// Background task execution error.
+    #[error("task error ({task_id}): {reason}")]
+    Task {
+        /// Task identifier.
+        task_id: String,
+        /// Failure details.
+        reason: String,
+    },
 }
 
 impl VorqexError {

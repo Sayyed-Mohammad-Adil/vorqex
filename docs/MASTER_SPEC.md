@@ -721,6 +721,111 @@ VORQEX automatically:
 
 The same platform must operate on a low-end machine in Nano or Lite mode and scale into an enterprise-grade distributed infrastructure platform.
 
+# 17. CROSS-PLATFORM UNIVERSAL OS ARCHITECTURE
+
+VORQEX must be designed as an OS-independent infrastructure platform.
+
+Linux must not be the only supported operating system.
+
+### Primary OS targets
+- Linux distributions: Ubuntu, Debian, Fedora, RHEL, Rocky Linux, AlmaLinux, Arch Linux, openSUSE and Alpine.
+- Microsoft Windows 10 and 11.
+- Windows Server.
+- macOS on Intel and Apple Silicon.
+
+### Extended OS targets
+- FreeBSD.
+- OpenBSD.
+- NetBSD.
+- Android, where platform permissions and execution restrictions allow.
+
+### Mandatory Cross-Platform Architecture
+
+Develop an independent OS Abstraction Layer using Rust.
+
+Create specialized platform adapters for:
+- Linux.
+- Windows.
+- macOS.
+- BSD.
+- Android.
+
+The abstraction layer must provide common interfaces for:
+- Process creation and supervision.
+- Process termination and signals.
+- Filesystem operations.
+- Networking.
+- Hardware detection.
+- CPU and memory monitoring.
+- Resource management.
+- Service management.
+- Security and permissions.
+- Application lifecycle management.
+
+### Platform-Specific Infrastructure
+
+Use appropriate native mechanisms:
+
+**Linux:**
+- namespaces.
+- cgroups v2.
+- seccomp.
+- systemd integration.
+- AppArmor / SELinux.
+
+**Windows:**
+- Windows Job Objects.
+- Windows Services.
+- Windows process APIs.
+- Windows containers and Hyper-V isolation where supported.
+- Windows security mechanisms.
+
+**macOS:**
+- launchd.
+- Native process APIs.
+- App Sandbox where applicable.
+- VM-backed container execution where required.
+
+**BSD:**
+- Native process APIs.
+- FreeBSD Jails where applicable.
+- Native filesystem and networking mechanisms.
+
+**Android:**
+- Android-compatible process execution.
+- Platform permission restrictions.
+- Application sandbox compatibility.
+
+### Important Requirements
+
+1. Do not assume Linux APIs exist on other operating systems.
+2. Never expose platform-specific implementation details through the universal API unless explicitly required.
+3. Provide graceful feature detection.
+4. Maintain a capability matrix for every OS.
+5. Unsupported features must return clear capability errors.
+6. Use native OS mechanisms instead of unnecessarily emulating them.
+7. Keep the core lightweight and portable.
+8. Build and test on real supported operating systems.
+9. Support cross-compilation where practical.
+10. Maintain separate CI pipelines for each supported OS and architecture.
+
+### CPU Architecture Support
+
+Target:
+- x86_64.
+- ARM64 / AArch64.
+- ARM architectures where practical.
+
+### Universal Developer Experience
+
+The following command must work consistently across supported operating systems:
+
+`xrun deploy .`
+
+The internal implementation may differ by OS, but the developer-facing experience should remain consistent.
+
+VORQEX must be OS-agnostic, modular, lightweight and capability-driven.
+
 # FINAL MISSION
 
 VORQEX is not intended to be another Docker clone, PM2 replacement or Kubernetes wrapper.

@@ -54,25 +54,23 @@ pub struct DetectedRuntime {
 }
 
 impl SystemProfile {
-    /// Probes the local host to construct a [`SystemProfile`].
+    /// Probes the local host through the active cross-platform [`crate::os::OsAdapter`].
     #[must_use]
     pub fn detect() -> Self {
-        let cpu_cores =
-            std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
-
-        let (total_ram_mb, available_ram_mb) = read_meminfo_mb();
-        let process_rss_kb = read_self_rss_kb();
-        let recommended_mode =
-            total_ram_mb.map_or(OperatingMode::Lite, OperatingMode::recommended_for_ram_mb);
-        let security = detect_security_posture();
+        let adapter = crate::os::current_os_adapter();
+        let hw = adapter.probe_hardware();
+        let security = adapter.probe_security();
+        let recommended_mode = hw
+            .total_ram_mb
+            .map_or(OperatingMode::Lite, OperatingMode::recommended_for_ram_mb);
 
         Self {
-            os: std::env::consts::OS.to_owned(),
-            arch: std::env::consts::ARCH.to_owned(),
-            cpu_cores,
-            total_ram_mb,
-            available_ram_mb,
-            process_rss_kb,
+            os: adapter.os_family().to_string(),
+            arch: adapter.cpu_arch().to_string(),
+            cpu_cores: hw.cpu_cores,
+            total_ram_mb: hw.total_ram_mb,
+            available_ram_mb: hw.available_ram_mb,
+            process_rss_kb: hw.process_rss_kb,
             recommended_mode,
             security,
         }
@@ -125,40 +123,11 @@ fn parse_kb_field(field: &str) -> Option<u64> {
     field.split_whitespace().next()?.parse::<u64>().ok()
 }
 
-fn read_meminfo_mb() -> (Option<u64>, Option<u64>) {
-    fs::read_to_string("/proc/meminfo").map_or((None, None), |s| parse_meminfo_mb(&s))
-}
-
 /// Reads the current process resident set size (`VmRSS`) in KiB on Linux.
 #[must_use]
 pub fn read_self_rss_kb() -> Option<u64> {
     let status = fs::read_to_string("/proc/self/status").ok()?;
     parse_proc_status_rss_kb(&status)
-}
-
-fn detect_security_posture() -> SecurityPosture {
-    let effective_uid = fs::read_to_string("/proc/self/status")
-        .ok()
-        .and_then(|s| parse_proc_status_euid(&s));
-
-    // Default to true when UID cannot be determined on non-Linux hosts so we do not falsely claim root.
-    let rootless = effective_uid != Some(0);
-
-    let cgroups_v2_available = Path::new("/sys/fs/cgroup/cgroup.controllers").exists();
-
-    let user_namespaces_available =
-        match fs::read_to_string("/proc/sys/kernel/unprivileged_userns_clone") {
-            Ok(val) => val.trim() == "1",
-            // On modern kernels without the Debian sysctl, check if user namespace exists.
-            Err(_) => Path::new("/proc/self/ns/user").exists(),
-        };
-
-    SecurityPosture {
-        rootless,
-        effective_uid,
-        cgroups_v2_available,
-        user_namespaces_available,
-    }
 }
 
 /// Detects project runtimes present in `dir` by inspecting well-known ecosystem markers.

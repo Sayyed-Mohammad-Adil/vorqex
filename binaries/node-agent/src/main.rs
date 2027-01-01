@@ -1,17 +1,19 @@
-//! `vorqex-agent` — Ultra-lightweight VORQEX Node Agent bootstrap.
+//! `vorqex-agent` — Ultra-lightweight VORQEX Node Agent powered by `CoreEngine`.
 //!
 //! Configures Tokio worker threads based on the active [`OperatingMode`], uses a single-threaded
-//! runtime in Nano mode to minimize idle RAM, and shuts down cleanly on SIGINT/SIGTERM.
+//! runtime in Nano mode to minimize idle RAM, initializes the cross-platform [`CoreEngine`],
+//! and shuts down cleanly on SIGINT/SIGTERM.
 
 use std::process::ExitCode;
 use std::time::Instant;
 
 use clap::Parser;
 use tokio::runtime::Builder;
-use tracing::{info, warn};
+use tracing::{error, info, warn};
 use vorqex_core::diagnostics::read_self_rss_kb;
 use vorqex_core::{
-    LogFormat, OperatingMode, PLATFORM_NAME, SystemProfile, VERSION, VorqexConfig, init_tracing,
+    CoreEngine, LogFormat, OperatingMode, PLATFORM_NAME, SystemProfile, VERSION, VorqexConfig,
+    init_tracing,
 };
 
 #[derive(Debug, Parser)]
@@ -33,7 +35,7 @@ struct AgentArgs {
     #[arg(long, default_value = "info")]
     log_level: String,
 
-    /// Print startup metrics and exit immediately (useful for benchmarks and health probes).
+    /// Start `CoreEngine`, print startup metrics, shut down cleanly, and exit.
     #[arg(long)]
     once: bool,
 }
@@ -88,7 +90,20 @@ fn main() -> ExitCode {
         }
     };
 
-    runtime.block_on(async move {
+    let exit_ok = runtime.block_on(async move {
+        let engine = match CoreEngine::new(config) {
+            Ok(e) => e,
+            Err(err) => {
+                error!(error = %err, "failed to construct CoreEngine");
+                return false;
+            }
+        };
+
+        if let Err(err) = engine.start().await {
+            error!(error = %err, "failed to start CoreEngine");
+            return false;
+        }
+
         let startup_ms = started.elapsed().as_secs_f64() * 1000.0;
         let rss_kb = read_self_rss_kb().unwrap_or(0);
 
@@ -99,28 +114,40 @@ fn main() -> ExitCode {
         info!(
             platform = PLATFORM_NAME,
             version = VERSION,
-            mode = %config.mode,
+            mode = %engine.config().mode,
+            os_adapter = engine.os().adapter_name(),
             tokio_workers = workers,
-            channel_capacity = config.channel_capacity,
+            channel_capacity = engine.config().channel_capacity,
             rootless = profile.security.rootless,
             startup_ms = format_args!("{startup_ms:.2}"),
             rss_kb = rss_kb,
-            "vorqex-agent started"
+            "vorqex-agent CoreEngine started"
         );
 
         if args.once {
             println!(
-                "mode={} workers={} startup_ms={startup_ms:.2} rss_kb={rss_kb}",
-                config.mode, workers
+                "mode={} os_adapter={} workers={} startup_ms={startup_ms:.2} rss_kb={rss_kb}",
+                engine.config().mode,
+                engine.os().adapter_name(),
+                workers
             );
-            return;
+            return engine.shutdown().await.is_ok();
         }
 
         wait_for_shutdown().await;
-        info!("shutdown signal received; stopping vorqex-agent gracefully");
+        info!("shutdown signal received; stopping CoreEngine gracefully");
+        if let Err(err) = engine.shutdown().await {
+            error!(error = %err, "CoreEngine shutdown encountered errors");
+            return false;
+        }
+        true
     });
 
-    ExitCode::SUCCESS
+    if exit_ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
 }
 
 async fn wait_for_shutdown() {

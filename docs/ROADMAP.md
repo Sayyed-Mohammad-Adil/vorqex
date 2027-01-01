@@ -9,8 +9,12 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `xrun` CLI foundation (`doctor`, `init`, `info`, `--version`)
   - `vorqex-agent` minimal bootstrap with configurable Tokio workers & graceful shutdown
   - Unit tests, integration tests, startup latency & idle RSS measurement script
-- [ ] **Phase 2: Core Engine** *(Next)*
-- [ ] **Phase 3: Database Engine**
+- [x] **Phase 2: Core Engine** *(Completed)*
+  - Cross-Platform Universal OS Abstraction Layer (`vorqex_core::os`): `OsAdapter` trait, `OsCapabilityMatrix`, `LinuxAdapter`, `WindowsAdapter`, `MacOsAdapter`, `BsdAdapter` (FreeBSD/OpenBSD/NetBSD), `AndroidAdapter`, explicit `UnsupportedCapability` errors
+  - Core Platform Engine (`vorqex_core::engine`): bounded `EventBus`, versioned bounded `StateStore`, ordered `LifecycleManager`, bounded `TaskManager`, and `PolicyEngine` (rootless default + OS capability gating)
+  - `vorqex-agent` wired to `CoreEngine` lifecycle; `xrun doctor` wired to OS Adapter & Capability Matrix
+  - Multi-OS CI workflow (`.github/workflows/ci.yml`) for Linux, Windows, and macOS
+- [ ] **Phase 3: Database Engine** *(Next)*
 - [ ] **Phase 4: Security Engine**
 
 ## Milestone 2: Universal Runtime
