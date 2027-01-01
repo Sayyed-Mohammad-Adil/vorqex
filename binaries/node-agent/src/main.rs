@@ -5,6 +5,7 @@
 //! and shuts down cleanly on SIGINT/SIGTERM.
 
 use std::process::ExitCode;
+use std::sync::Arc;
 use std::time::Instant;
 
 use clap::Parser;
@@ -15,6 +16,7 @@ use vorqex_core::{
     CoreEngine, LogFormat, OperatingMode, PLATFORM_NAME, SystemProfile, VERSION, VorqexConfig,
     init_tracing,
 };
+use vorqex_database::{DatabaseConfig, DatabaseEngine};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -90,64 +92,86 @@ fn main() -> ExitCode {
         }
     };
 
-    let exit_ok = runtime.block_on(async move {
-        let engine = match CoreEngine::new(config) {
-            Ok(e) => e,
-            Err(err) => {
-                error!(error = %err, "failed to construct CoreEngine");
-                return false;
-            }
-        };
-
-        if let Err(err) = engine.start().await {
-            error!(error = %err, "failed to start CoreEngine");
-            return false;
-        }
-
-        let startup_ms = started.elapsed().as_secs_f64() * 1000.0;
-        let rss_kb = read_self_rss_kb().unwrap_or(0);
-
-        if !profile.security.rootless {
-            warn!("agent is running as root; rootless execution is recommended by default");
-        }
-
-        info!(
-            platform = PLATFORM_NAME,
-            version = VERSION,
-            mode = %engine.config().mode,
-            os_adapter = engine.os().adapter_name(),
-            tokio_workers = workers,
-            channel_capacity = engine.config().channel_capacity,
-            rootless = profile.security.rootless,
-            startup_ms = format_args!("{startup_ms:.2}"),
-            rss_kb = rss_kb,
-            "vorqex-agent CoreEngine started"
-        );
-
-        if args.once {
-            println!(
-                "mode={} os_adapter={} workers={} startup_ms={startup_ms:.2} rss_kb={rss_kb}",
-                engine.config().mode,
-                engine.os().adapter_name(),
-                workers
-            );
-            return engine.shutdown().await.is_ok();
-        }
-
-        wait_for_shutdown().await;
-        info!("shutdown signal received; stopping CoreEngine gracefully");
-        if let Err(err) = engine.shutdown().await {
-            error!(error = %err, "CoreEngine shutdown encountered errors");
-            return false;
-        }
-        true
-    });
+    let exit_ok = runtime.block_on(run_agent(config, profile, workers, started, args.once));
 
     if exit_ok {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE
     }
+}
+
+async fn run_agent(
+    config: VorqexConfig,
+    profile: SystemProfile,
+    workers: usize,
+    started: Instant,
+    once: bool,
+) -> bool {
+    let db_cfg = DatabaseConfig::for_mode(config.mode, &config.data_dir);
+    let db_engine = match DatabaseEngine::new(db_cfg) {
+        Ok(db) => Arc::new(db),
+        Err(err) => {
+            error!(error = %err, "failed to construct DatabaseEngine");
+            return false;
+        }
+    };
+
+    let engine = match CoreEngine::new(config) {
+        Ok(e) => e,
+        Err(err) => {
+            error!(error = %err, "failed to construct CoreEngine");
+            return false;
+        }
+    };
+
+    if let Err(err) = engine.register_component(db_engine).await {
+        error!(error = %err, "failed to register DatabaseEngine");
+        return false;
+    }
+
+    if let Err(err) = engine.start().await {
+        error!(error = %err, "failed to start CoreEngine");
+        return false;
+    }
+
+    let startup_ms = started.elapsed().as_secs_f64() * 1000.0;
+    let rss_kb = read_self_rss_kb().unwrap_or(0);
+
+    if !profile.security.rootless {
+        warn!("agent is running as root; rootless execution is recommended by default");
+    }
+
+    info!(
+        platform = PLATFORM_NAME,
+        version = VERSION,
+        mode = %engine.config().mode,
+        os_adapter = engine.os().adapter_name(),
+        tokio_workers = workers,
+        channel_capacity = engine.config().channel_capacity,
+        rootless = profile.security.rootless,
+        startup_ms = format_args!("{startup_ms:.2}"),
+        rss_kb = rss_kb,
+        "vorqex-agent CoreEngine started"
+    );
+
+    if once {
+        println!(
+            "mode={} os_adapter={} workers={} startup_ms={startup_ms:.2} rss_kb={rss_kb}",
+            engine.config().mode,
+            engine.os().adapter_name(),
+            workers
+        );
+        return engine.shutdown().await.is_ok();
+    }
+
+    wait_for_shutdown().await;
+    info!("shutdown signal received; stopping CoreEngine gracefully");
+    if let Err(err) = engine.shutdown().await {
+        error!(error = %err, "CoreEngine shutdown encountered errors");
+        return false;
+    }
+    true
 }
 
 async fn wait_for_shutdown() {

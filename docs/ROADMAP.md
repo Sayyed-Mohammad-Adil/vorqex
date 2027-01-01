@@ -14,8 +14,12 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - Core Platform Engine (`vorqex_core::engine`): bounded `EventBus`, versioned bounded `StateStore`, ordered `LifecycleManager`, bounded `TaskManager`, and `PolicyEngine` (rootless default + OS capability gating)
   - `vorqex-agent` wired to `CoreEngine` lifecycle; `xrun doctor` wired to OS Adapter & Capability Matrix
   - Multi-OS CI workflow (`.github/workflows/ci.yml`) for Linux, Windows, and macOS
-- [ ] **Phase 3: Database Engine** *(Next)*
-- [ ] **Phase 4: Security Engine**
+- [x] **Phase 3: Database Engine** *(Completed)*
+  - `vorqex-database` crate (`crates/database`) with bundled SQLite (`rusqlite`), WAL mode, foreign keys, transactional schema migrations (`migrations/sqlite/0001_initial_schema.sql`), and B-tree indexes across all 9 entities
+  - Backend-agnostic `MetadataStore` and `CacheStore` traits (`BoundedMemoryCache` offline-first fallback; PostgreSQL & Redis configuration boundaries)
+  - Atomic online SQLite backup (`backup_to`) and integrity-verified recovery (`recover_from_backup`)
+  - `DatabaseEngine` integrated into `CoreEngine` lifecycle (`vorqex-agent`: zero-DB in Nano mode, automatic SQLite in Lite+ modes)
+- [ ] **Phase 4: Security Engine** *(Next)*
 
 ## Milestone 2: Universal Runtime
 - [ ] **Phase 5: Process Engine**

@@ -19,3 +19,4 @@ clap = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
 vorqex-core = { workspace = true }
+vorqex-database = { workspace = true }
