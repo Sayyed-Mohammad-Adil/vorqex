@@ -17,6 +17,7 @@ use vorqex_core::{
     init_tracing,
 };
 use vorqex_database::{DatabaseConfig, DatabaseEngine};
+use vorqex_process_engine::ProcessEngine;
 use vorqex_security::{IsolationProfile, SecurityEngine, TlsConfig};
 
 #[derive(Debug, Parser)]
@@ -150,6 +151,16 @@ async fn run_agent(
 
     if let Err(err) = engine.register_component(sec_engine).await {
         error!(error = %err, "failed to register SecurityEngine");
+        return false;
+    }
+
+    let proc_engine = Arc::new(ProcessEngine::for_mode(
+        engine.config().mode,
+        engine.os().capabilities(),
+        engine.events().clone(),
+    ));
+    if let Err(err) = engine.register_component(proc_engine).await {
+        error!(error = %err, "failed to register ProcessEngine");
         return false;
     }
 

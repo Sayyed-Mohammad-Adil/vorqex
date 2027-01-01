@@ -4,6 +4,7 @@ members = [
     "crates/core",
     "crates/database",
     "crates/security",
+    "crates/process-engine",
     "binaries/cli",
     "binaries/node-agent",
 ]
@@ -30,6 +31,7 @@ missing_panics_doc = "allow"
 [workspace.dependencies]
 vorqex-core = { path = "crates/core" }
 vorqex-database = { path = "crates/database" }
+vorqex-process-engine = { path = "crates/process-engine" }
 vorqex-security = { path = "crates/security" }
 aes-gcm = "0.10"
 argon2 = "0.5"
@@ -43,7 +45,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
 sha2 = "0.10"
 thiserror = "2"
-tokio = { version = "1", features = ["rt", "rt-multi-thread", "signal", "sync", "time", "macros"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "signal", "sync", "time", "macros", "process", "io-util"] }
 toml = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
