@@ -9,6 +9,7 @@ members = [
     "crates/runtime-manager",
     "crates/toolchain-manager",
     "crates/runtime",
+    "crates/build-engine",
     "binaries/cli",
     "binaries/node-agent",
 ]
@@ -33,6 +34,7 @@ missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 
 [workspace.dependencies]
+vorqex-build-engine = { path = "crates/build-engine" }
 vorqex-core = { path = "crates/core" }
 vorqex-database = { path = "crates/database" }
 vorqex-native-engine = { path = "crates/native-engine" }

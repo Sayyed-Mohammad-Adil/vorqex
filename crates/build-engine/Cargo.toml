@@ -1,0 +1,21 @@
+[package]
+name = "vorqex-build-engine"
+description = "Universal build engine with multi-ecosystem planning, deterministic SHA-256 fingerprinting, tamper-checked build cache, SBOM generation, and Ed25519 artifact signing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+vorqex-core = { workspace = true }
+vorqex-runtime-manager = { workspace = true }
+vorqex-security = { workspace = true }

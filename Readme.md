@@ -10,7 +10,8 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 ## Documentation
 
 - **Master Architecture Specification:** [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md)
-- **30-Phase Development Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
+- **AI Infrastructure & Enterprise Security Specification:** [docs/AI_SECURITY_MASTER_SPEC.md](docs/AI_SECURITY_MASTER_SPEC.md)
+- **Development Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
 - **AI Agent Development Rules:** [AGENTS.md](AGENTS.md)
 - **Architecture Decision Records:**
   - [ADR-0001: Project Foundation](docs/adr/0001-project-foundation.md)
@@ -26,10 +27,11 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
   - [ADR-0011: JVM Ecosystem Runtime Adapter](docs/adr/0011-jvm-runtime.md)
   - [ADR-0012: Scripting Ecosystem Runtime Adapters](docs/adr/0012-scripting-runtimes.md)
   - [ADR-0013: Additional Runtimes & WebAssembly/WASI](docs/adr/0013-additional-and-wasm-runtimes.md)
+  - [ADR-0014: Universal Build Engine & Build Cache](docs/adr/0014-universal-build-engine.md)
 
 ---
 
-## Current Status: Phase 12 Complete (Milestone 2: Universal Runtime — 25 Runtimes)
+## Current Status: Milestone 2 Complete (Phases 1–13)
 
 | Workspace Member | Path | Purpose |
 |---|---|---|
@@ -41,6 +43,7 @@ VORQEX is an independent, modular, ultra-lightweight universal runtime and infra
 | `vorqex-runtime-manager` | `crates/runtime-manager` | Common `RuntimeAdapter` trait, Lazy Runtime Loader & `RuntimeRegistry`, cross-platform `PATH`/version probing, Universal Execution API (`execute_app` with `"auto"` detection) |
 | `vorqex-toolchain-manager` | `crates/toolchain-manager` | Native toolchain discovery, bounded compilation with SHA-256 hashing, and `RuntimeAdapter`s for Rust, Go, C/C++, Assembly, and Objective-C |
 | `vorqex-runtime` | `crates/runtime` | Modular language ecosystem runtime adapters: .NET, JVM, Scripting (12 runtimes), Additional (Swift, Dart, Elixir, Erlang), and WebAssembly/WASI |
+| `vorqex-build-engine` | `crates/build-engine` | Multi-ecosystem build planning (9 ecosystems), deterministic SHA-256 fingerprinting, tamper-checked `BuildCache`, SBOM generation, and Ed25519 signing |
 | `xrun` | `binaries/cli` | Unified CLI (`xrun doctor`, `xrun init`, `xrun info`, `xrun runtime list/check`, `xrun --version`) |
 | `vorqex-agent` | `binaries/node-agent` | Lightweight Tokio node agent powered by `CoreEngine` + `DatabaseEngine` + `SecurityEngine` + `ProcessEngine` |
 

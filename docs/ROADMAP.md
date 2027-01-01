@@ -46,10 +46,12 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
   - `vorqex_runtime::additional`: lazy adapters for Swift (with `python-swiftclient` disambiguation), Dart, Elixir (BEAM/Mix), and Erlang/OTP
   - `vorqex_runtime::wasm`: WebAssembly / WASI adapter (`wasmtime`, `wasmer`, `wazero`, `wasm3`) with pre-execution `\0asm` binary header validation and sandboxed `--dir=.` preopens
   - All 25 universal language & execution format adapters registered lazily in `xrun runtime list`
-- [ ] **Phase 13: Universal Build Engine** *(Next)*
+- [x] **Phase 13: Universal Build Engine** *(Completed — Milestone 2 Complete)*
+  - `vorqex-build-engine` crate (`crates/build-engine`): multi-ecosystem build planning (`Rust`, `Go`, `.NET`, `Maven`, `Gradle`, `Node.js`, `Python`, `CMake`, `Make`), deterministic SHA-256 source fingerprinting, tamper-checked bounded `BuildCache`, automated `SbomManifest` generation, and Ed25519 `ArtifactSigner` attestations
+  - Preserved `docs/AI_SECURITY_MASTER_SPEC.md` as companion Master Specification for AI Infrastructure & Enterprise Security
 
 ## Milestone 3: Container Infrastructure
-- [ ] **Phase 14: Container Engine**
+- [ ] **Phase 14: Container Engine** *(Next)*
 - [ ] **Phase 15: Image Engine**
 - [ ] **Phase 16: Storage Engine**
 
@@ -74,3 +76,11 @@ Tracks progress against `docs/MASTER_SPEC.md`. Only one phase is developed at a 
 ## Milestone 7: User Experience and Release
 - [ ] **Phase 29: CLI and Dashboard**
 - [ ] **Phase 30: Production Release**
+
+## Milestone 8: AI Infrastructure & Enterprise Security (`docs/AI_SECURITY_MASTER_SPEC.md`)
+- [ ] **Phase 31: AI Engine, Hardware Detection & Model Compatibility (GGUF/SafeTensors/ONNX)**
+- [ ] **Phase 32: AI Inference Backends (llama.cpp, Ollama, ONNX Runtime, vLLM, OpenAI-Compatible)**
+- [ ] **Phase 33: Model Lifecycle, Registry, Optimization & Adaptive Execution Modes**
+- [ ] **Phase 34: AI Services, Universal AI API Gateway, Model Router & Task Queues**
+- [ ] **Phase 35: Multi-Agent, RAG Engine, AI Assistant & Optional Fine-Tuning**
+- [ ] **Phase 36: AI Security (Trust Boundaries, Prompt/Tool Defense, Action Levels 0–4) & Enterprise Threat Detection**
